@@ -8,6 +8,7 @@ import { closeWordLookup, wordLookupState } from '@/core/hooks/useWordLookup.ts'
 import { openWordCollectPicker } from '@/core/hooks/useWordCollectPicker.ts'
 import { getDefaultWord } from '@/core/types/func.ts'
 import TranslationList from './TranslationList.vue'
+import WordLearningActions from '@/components/learning/WordLearningActions.vue'
 
 const { t: $t } = useI18n()
 const settingStore = useSettingStore()
@@ -213,6 +214,7 @@ watch(
             :pos-space="false"
           />
         </template>
+        <WordLearningActions v-if="!wordLookupState.loading && collectTarget" :word="collectTarget" :source="wordLookupState.source" />
       </div>
     </Transition>
   </Teleport>

@@ -64,6 +64,10 @@ function getSelectedText() {
   return window.getSelection().toString().trim()
 }
 
+function usesNativeKeyboard(target: EventTarget | null | undefined) {
+  return target instanceof Element && Boolean(target.closest('[data-native-keyboard]'))
+}
+
 export function useWindowClick(cb: (e: PointerEvent) => void) {
   const add = () => {
     emitter.on(EventKey.closeOther, cb)
@@ -198,7 +202,7 @@ export function useEventListener(type: string, listener: EventListenerOrEventLis
         // console.log('handleInput',event,Date.now())
         if (isComposing) return
         const target = event.target as HTMLInputElement | null
-        if (!target) return
+        if (!target || usesNativeKeyboard(target)) return
         let char = ''
         let keyCode = -1
         if (event.inputType === 'deleteContentBackward') {
@@ -224,7 +228,9 @@ export function useEventListener(type: string, listener: EventListenerOrEventLis
         if (!typingWord) return
         if (target.closest('input, textarea, select, [contenteditable="true"]')) return false
         if (!getSelectedText()) {
-          window.setTimeout(() => hiddenInput.focus(), 160)
+          window.setTimeout(() => {
+            if (!usesNativeKeyboard(document.activeElement)) hiddenInput.focus()
+          }, 160)
         }
       }
 
@@ -314,10 +320,11 @@ export function getShortcutKey(e: KeyboardEvent) {
   return shortcutKey
 }
 
-export function useStartKeyboardEventListener() {
+export function useStartKeyboardEventListener(shouldHandleTyping = () => true) {
   const settingStore = useSettingStore()
 
   useEventListener('keydown', (e: KeyboardEvent) => {
+    if (usesNativeKeyboard(e.target) || usesNativeKeyboard(document.activeElement)) return
     // console.log('keydown', e)
     // debugger
     //解决无法复制、全选的问题
@@ -341,7 +348,7 @@ export function useStartKeyboardEventListener() {
       if (shortcutEvent.length > 0) {
         e.preventDefault()
         shortcutEvent.map(s => emitter.emit(s, e))
-      } else {
+      } else if (shouldHandleTyping()) {
         // 非英文模式下，输入区域的 keyCode 均为 229时，
         if (
           ((e.keyCode >= 65 && e.keyCode <= 90) ||
@@ -378,6 +385,7 @@ export function useStartKeyboardEventListener() {
     }
   })
   useEventListener('keyup', (e: KeyboardEvent) => {
+    if (usesNativeKeyboard(e.target)) return
     if (!window?.disableEventListener) {
       emitter.emit(EventKey.keyup, e)
     }

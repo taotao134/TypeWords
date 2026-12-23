@@ -4,6 +4,7 @@ import { get, set } from 'idb-keyval'
 import { APP_VERSION, DefaultShortcutKeyMap, SAVE_SETTING_KEY } from '../config/env'
 import { IdentifyMethod, type SaveData, WordPracticeMode, WordPracticeType } from '../types'
 import type { FSRSParameters } from 'ts-fsrs'
+import type { ArticleStudyMode } from '../types/types'
 
 export interface SettingState {
   soundType: string
@@ -18,6 +19,15 @@ export interface SettingState {
 
   articleSound: boolean
   articleAutoPlayNext: boolean
+  articleAutoAdvanceSentence: boolean
+  articlePracticeKeyboard: boolean
+  articleProgressive: boolean
+  articleStudyMode: ArticleStudyMode | null
+  articleShowAnswer: boolean
+  articleRepeats: number
+  articleAutoListen: boolean
+  articleReadAnswer: boolean
+  articleSpaceSubmit: boolean
   articleSoundVolume: number
   articleSoundSpeed: number
 
@@ -93,6 +103,15 @@ export const getDefaultSettingState = (): SettingState => ({
 
   articleSound: true,
   articleAutoPlayNext: false,
+  articleAutoAdvanceSentence: false,
+  articlePracticeKeyboard: false,
+  articleProgressive: false,
+  articleStudyMode: null,
+  articleShowAnswer: false,
+  articleRepeats: 1,
+  articleAutoListen: true,
+  articleReadAnswer: false,
+  articleSpaceSubmit: false,
   articleSoundVolume: 100,
   articleSoundSpeed: 1,
 

@@ -314,9 +314,9 @@ useEvents([
 
 <template>
   <div class="typing-word" v-if="word.word.length">
-    <div class="flex flex-col items-center">
+    <div class="flex flex-col items-center w-full min-w-0">
       <!-- 音标 + 发音按钮（通过 slot 传入 VolumeIcon） -->
-      <div class="flex gap-1 mt-10 md:mt-30">
+      <div class="word-phonetic-row flex items-center justify-center gap-1 mt-4 md:mt-8">
         <div
           class="phonetic"
           :class="effective.isWordMasked && 'word-shadow'"
@@ -344,7 +344,10 @@ useEvents([
           id="word-wrap"
           ref="word-wrap"
           class="word my-1"
-          :style="{ fontSize: settingStore.fontSize.wordForeignFontSize + 'px' }"
+          :style="{
+            '--word-font-size': settingStore.fontSize.wordForeignFontSize + 'px',
+            fontSize: settingStore.fontSize.wordForeignFontSize + 'px',
+          }"
           @mouseenter="onMouseEnter"
           @mouseleave="hideWord"
         >
@@ -405,8 +408,8 @@ useEvents([
 
       <!-- 笔记编辑区 -->
       <template v-if="showNote">
-        <div class="flex flex-col gap-2 w-full mt-4">
-          <div class="flex">
+        <div class="flex flex-col gap-2 w-full min-w-0 mt-4">
+          <div class="flex flex-wrap gap-y-2">
             <div class="label">笔记</div>
             <Textarea
               autofocus
@@ -414,11 +417,11 @@ useEvents([
               v-model="noteInputValue"
               placeholder="记录这个单词的个人笔记"
               :autosize="{ minRows: 4, maxRows: 8 }"
-              class="note-textarea"
+              class="note-textarea flex-1 min-w-0"
             />
-            <div v-else class="note-content">{{ store.noteData[word.word] }}</div>
+            <div v-else class="note-content flex-1 min-w-0">{{ store.noteData[word.word] }}</div>
           </div>
-          <div v-if="editingNote" class="flex justify-end mt-2">
+          <div v-if="editingNote" class="flex flex-wrap justify-end gap-2 mt-2">
             <BaseButton size="large" type="info" v-if="store.noteData[word.word]" @click="deleteNote">删除</BaseButton>
             <BaseButton size="large" @click="cancelNote">取消</BaseButton>
             <BaseButton size="large" type="primary" @click="saveNote">保存</BaseButton>
@@ -487,7 +490,10 @@ useEvents([
     font-size: 3rem;
     line-height: 1;
     font-family: var(--en-article-family);
-    letter-spacing: 0.3rem;
+    letter-spacing: clamp(0.08rem, 0.35vw, 0.3rem);
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
   .is-wrong {
@@ -510,6 +516,22 @@ useEvents([
 
   .note-content {
     @apply whitespace-pre-wrap;
+  }
+}
+
+@media (max-width: 900px) {
+  .typing-word {
+    .word {
+      font-size: clamp(1.75rem, 7vw, var(--word-font-size, 3rem)) !important;
+    }
+  }
+}
+
+@media (max-height: 620px) {
+  .typing-word {
+    .word-phonetic-row {
+      margin-top: 0.5rem;
+    }
   }
 }
 

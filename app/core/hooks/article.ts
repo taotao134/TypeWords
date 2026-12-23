@@ -343,45 +343,46 @@ export function splitCNArticle2(text: string): string {
 
 export function usePlaySentenceAudio() {
   const playWordAudio = usePlayWordAudio()
-  let timer = 0
-  let onEndCb = null
+  let cancelPlayback: (() => void) | undefined
 
   function playSentenceAudio(sentence: Sentence, ref?: HTMLAudioElement, onEnd?: () => void) {
+    stopSentenceAudio(ref)
     if (sentence.audioPosition?.length && ref && ref.src) {
-      if (onEndCb) {
-        onEndCb()
-        onEndCb = null
+      const [start, end] = sentence.audioPosition
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const cleanup = () => {
+        clearTimeout(timer)
+        ref.onended = null
+        ref.onerror = null
       }
-      clearTimeout(timer)
-      onEndCb = () => onEnd?.()
-      ref.onerror = onEndCb
-      if (ref.played) {
-        ref.pause()
+      const finish = () => {
+        if (cancelPlayback !== cleanup) return
+        stopSentenceAudio(ref)
+        onEnd?.()
       }
-      let start = sentence.audioPosition[0]
-      // ref.volume = settingStore.wordSoundVolume / 100
-      ref.currentTime = start
-      ref.play()
-      let end = sentence.audioPosition?.[1]
-      // console.log(sentence.audioPosition,(end - start) * 1000)
 
-      if (end && end !== -1) {
-        timer = setTimeout(
-          () => {
-            ref.pause()
-            onEndCb()
-          },
-          ((end - start) / ref.playbackRate) * 1000
-        )
-      } else {
-        ref.onended = onEndCb
-      }
+      cancelPlayback = cleanup
+      ref.onended = finish
+      ref.onerror = finish
+      ref.currentTime = start
+      void ref.play().then(() => {
+        if (cancelPlayback !== cleanup || !(end > start)) return
+        timer = setTimeout(finish, ((end - start) / ref.playbackRate) * 1000)
+      }).catch(() => {
+        if (cancelPlayback === cleanup) stopSentenceAudio(ref)
+      })
     } else {
       playWordAudio(sentence.text, false, onEnd)
     }
   }
 
-  return { playSentenceAudio }
+  function stopSentenceAudio(ref?: HTMLAudioElement) {
+    cancelPlayback?.()
+    cancelPlayback = undefined
+    if (ref?.src) ref.pause()
+  }
+
+  return { playSentenceAudio, stopSentenceAudio }
 }
 
 export interface ArticleTextAudio {
@@ -413,7 +414,7 @@ export function usePlayArticleTextAudio() {
       ref.volume = settingStore.articleSoundVolume / 100
       ref.playbackRate = settingStore.articleSoundSpeed
       ref.currentTime = start
-      ref.play()
+      void ref.play().catch(() => {})
 
       let end = Number(target.end)
       if (Number.isFinite(end) && end !== -1) {
@@ -436,6 +437,7 @@ export function usePlayArticleTextAudio() {
 
   return {
     playArticleTextAudio,
+    stopArticleTextAudio: () => clearTimeout(timer),
   }
 }
 

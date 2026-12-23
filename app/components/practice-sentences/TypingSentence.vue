@@ -164,9 +164,10 @@ defineExpose({
 
 <template>
   <div class="typing-sentence" :class="[active ? 'active' : 'display']">
-    <div class="flex items-start gap-2">
+    <div class="flex items-start gap-2 min-w-0">
       <TypingSentenceItem
         ref="itemRef"
+        class="min-w-0 flex-1"
         :sentence="data"
         :active="active"
         :isPractice="active"
@@ -179,7 +180,7 @@ defineExpose({
       />
       <VolumeIcon
         ref="volumeIcon"
-        class="ml-1"
+        class="ml-1 shrink-0"
         :title="getSentenceShortcut(index) ? `发音(${getSentenceShortcut(index)})` : '发音'"
         @click="emit('play')"
       />

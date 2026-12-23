@@ -210,26 +210,29 @@ const { data: recommendBookList, isFetching } = useFetch(resourceWrap(DICT_LIST.
 
 <template>
   <BasePage>
-    <div class="card flex flex-col md:flex-row justify-between gap-space p-4 md:p-6">
+    <div v-if="!base.sbook.id" class="card choose-book">
+      <IconFluentBookOpen20Regular />
+      <h2>{{ $t('article_choose_first') }}</h2>
+      <NuxtLink to="/book-list">{{ $t('article_choose_book') }} <IconFluentArrowCircleRight16Regular /></NuxtLink>
+    </div>
+    <div v-else class="card course-summary">
       <div class="">
         <Book
-          v-if="base.sbook.id"
           :is-add="false"
           quantifier="篇"
           :item="base.sbook"
           :show-progress="false"
           @click="goBookDetail(base.sbook)"
         />
-        <Book v-else :is-add="true" @click="router.push('/book-list')" />
       </div>
-      <div class="flex-1">
-        <div class="flex justify-between items-start">
-          <div class="flex items-center min-w-0">
+      <div class="course-info">
+        <div class="course-heading">
+          <div class="week">
             <div class="title mr-4 truncate">{{ $t('this_week_record') }}</div>
-            <div class="flex gap-4 color-gray">
+            <div class="days">
               <div
                 class="w-6 h-6 md:w-8 md:h-8 rounded-md center text-sm md:text-base"
-                :class="item ? 'bg-[#409eff] color-white' : 'bg-gray-200'"
+                :class="{ studied: item }"
                 v-for="(item, i) in weekList"
                 :key="i"
               >
@@ -237,40 +240,32 @@ const { data: recommendBookList, isFetching } = useFetch(resourceWrap(DICT_LIST.
               </div>
             </div>
           </div>
-          <div class="flex gap-4 items-center" v-opacity="base.sbook.id">
-            <div class="color-link cursor-pointer" @click="router.push('/book-list')">{{ $t('change_book') }}</div>
+          <NuxtLink to="/book-list">{{ $t('change_book') }}</NuxtLink>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <div class="num">{{ todayTotalSpend }}</div>
+            <div class="txt">{{ $t('today_study_time') }}</div>
+          </div>
+          <div class="stat">
+            <div class="num">{{ totalDay }}</div>
+            <div class="txt">{{ $t('total_study_days') }}</div>
+          </div>
+          <div class="stat">
+            <div class="num">{{ totalSpend }}</div>
+            <div class="txt">{{ $t('total_study_time') }}</div>
           </div>
         </div>
-        <div class="flex flex-col sm:flex-row gap-3 items-center mt-3 gap-space w-full">
-          <div
-            class="w-full sm:flex-1 rounded-xl p-4 box-border relative bg-[var(--bg-history)] border border-gray-200"
-          >
-            <div class="text-[#409eff] text-xl font-bold">{{ todayTotalSpend }}</div>
-            <div class="text-gray-500">{{ $t('today_study_time') }}</div>
-          </div>
-          <div
-            class="w-full sm:flex-1 rounded-xl p-4 box-border relative bg-[var(--bg-history)] border border-gray-200"
-          >
-            <div class="text-[#409eff] text-xl font-bold">{{ totalDay }}</div>
-            <div class="text-gray-500">{{ $t('total_study_days') }}</div>
-          </div>
-          <div
-            class="w-full sm:flex-1 rounded-xl p-4 box-border relative bg-[var(--bg-history)] border border-gray-200"
-          >
-            <div class="text-[#409eff] text-xl font-bold">{{ totalSpend }}</div>
-            <div class="text-gray-500">{{ $t('total_study_time') }}</div>
-          </div>
-        </div>
-        <div class="flex gap-3 mt-3">
+        <div class="course-start">
           <Progress
-            class="w-full md:w-auto"
+            class="course-progress"
             size="large"
             :percentage="base.currentBookProgress"
             :format="() => `${base.sbook?.lastLearnIndex || 0}/${base.sbook?.length || 0}篇`"
             :show-text="true"
           ></Progress>
 
-          <BaseButton size="large" class="w-full md:w-auto" @click="startStudy" :disabled="!base.sbook.name">
+          <BaseButton size="large" @click="startStudy" :disabled="!base.sbook.name">
             <div class="flex items-center gap-2 justify-center w-full">
               <span class="line-height-[2]">{{ isSaveData ? $t('continue_learning') : $t('start_learning') }}</span>
               <IconFluentArrowCircleRight16Regular class="text-xl" />
@@ -345,16 +340,46 @@ const { data: recommendBookList, isFetching } = useFetch(resourceWrap(DICT_LIST.
 </template>
 
 <style scoped lang="scss">
-.stat {
-  @apply rounded-xl p-4 box-border relative flex-1 bg-[var(--bg-history)];
-  border: 1px solid gainsboro;
-
-  .num {
-    @apply color-[#409eff] text-xl font-bold;
-  }
-
-  .txt {
-    @apply color-gray-500;
-  }
+.choose-book, .course-summary, .course-heading, .week, .days, .course-start {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.choose-book, .course-summary {
+  padding: clamp(1rem, 2.5vw, 2rem);
+  gap: 1.35rem;
+  --btn-primary: #7041c8;
+  flex-wrap: wrap;
+}
+.choose-book {
+  padding-block: clamp(1.6rem, 3.4vw, 3rem);
+  > svg { font-size: 2rem; color: #8460ce; }
+  h2 { font-size: 1.2rem; font-weight: 600; margin: 0 auto 0 0; }
+  a { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.65rem 1rem;
+      background: #7041c8; color: white; border-radius: 0.6rem; text-decoration: none; }
+  a:hover { background: #6032b3; }
+}
+.course-info { flex: 1 1 24rem; min-width: 0; }
+.course-heading, .week, .course-start { flex-wrap: wrap; justify-content: space-between; }
+.course-heading a { color: var(--color-font-3); }
+.days {
+  gap: clamp(0.2rem, 0.6vw, 0.6rem);
+  div { background: var(--bg-history); color: var(--color-font-3); font-variant-numeric: tabular-nums; }
+  .studied { background: #7041c8; color: white; }
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  margin: 1.2rem 0;
+  gap: 0.6rem;
+  .stat { padding: clamp(0.5rem, 1vw, 1rem); background: var(--bg-history); border-radius: 0.75rem; }
+  .num { font-size: 1.15rem; font-weight: 600; }
+  .txt { color: var(--color-font-3); font-size: 0.85rem; }
+}
+.course-progress { flex: 1 1 10rem; min-width: 0; }
+@media (max-width: 580px) {
+  .choose-book, .course-summary { justify-content: center; gap: 1rem; }
+  .choose-book h2 { width: 100%; text-align: center; }
+  .week { width: 100%; }
 }
 </style>

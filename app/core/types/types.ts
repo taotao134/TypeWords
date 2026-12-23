@@ -54,6 +54,17 @@ export interface Sentence {
   audioPosition: number[]
 }
 
+export type ArticleStudyMode = 'listening-review' | 'speaking' | 'reading'
+export type ArticlePracticeMode = 'follow' | 'progressive' | 'translation' | 'listening' | ArticleStudyMode
+
+export interface ArticleSentencePlayback {
+  sentence: Sentence
+  handle: boolean
+  dictation?: boolean
+  rate?: number
+  repeats?: number
+}
+
 export interface Article {
   id?: number | string
   title: string

@@ -535,51 +535,54 @@ useEvents([
 <template>
   <PracticeLayout v-loading="loading" panelLeft="var(--word-panel-margin-left)">
     <template v-slot:practice>
-      <div
-        class="practice-word"
-        :style="{
-          fontSize: settingStore.fontSize.wordTranslateFontSize + 'px',
-        }"
-      >
-        <div class="fixed z-99999 center mt-3" v-if="statStore.timerPaused">
-          <ToastComponent
-            :duration="0"
-            :anim="statStore.timerPauseReason !== 'auto_visibility'"
-            :shadow="false"
-            :showClose="true"
-            :message="statStore.timerPauseReason === 'auto_idle' ? '已连续 3 分钟无键盘操作，计时已暂停' : '计时已暂停'"
-            @close="statStore.resumeTimer"
-          />
-        </div>
-
-        <WordMarkPickList
-          v-if="isQuickMarkWordList"
-          :words="data.words"
-          @complete="onWordMarkPickComplete"
-          @back="isQuickMarkWordList = false"
+      <div class="practice-word-shell">
+        <PrevAndNextWord
+          v-if="!isQuickMarkWordList"
+          :data="data"
+          :isWordMasked="effective.isWordMasked"
+          @next="nav.next(false)"
+          @prev="nav.prev"
+          @openNotice="onboardingHostRef?.openConflictNotice2"
         />
+        <div
+          class="practice-word"
+          :style="{
+            fontSize: settingStore.fontSize.wordTranslateFontSize + 'px',
+          }"
+        >
+          <div class="fixed z-99999 center mt-3" v-if="statStore.timerPaused">
+            <ToastComponent
+              :duration="0"
+              :anim="statStore.timerPauseReason !== 'auto_visibility'"
+              :shadow="false"
+              :showClose="true"
+              :message="statStore.timerPauseReason === 'auto_idle' ? '已连续 3 分钟无键盘操作，计时已暂停' : '计时已暂停'"
+              @close="statStore.resumeTimer"
+            />
+          </div>
 
-        <div class="mb-50 w-full" v-else>
-          <PrevAndNextWord
-            :data="data"
-            :isWordMasked="effective.isWordMasked"
-            @next="nav.next(false)"
-            @prev="nav.prev"
-            @openNotice="onboardingHostRef?.openConflictNotice2"
+          <WordMarkPickList
+            v-if="isQuickMarkWordList"
+            :words="data.words"
+            @complete="onWordMarkPickComplete"
+            @back="isQuickMarkWordList = false"
           />
-          <TypeWord
-            :word="word"
-            :question="data.question"
-            :practiceType="currentPracticeType"
-            :phaseKey="currentPhaseKey"
-            @complete="nav.next"
-            @wrong="session.onTypeWrong"
-            @mastered="session.onWordMastered"
-            @know="session.onWordKnow"
-            @skip="session.skip"
-            @quickMark="isQuickMarkWordList = true"
-            @toggle-simple="session.toggleWordSimpleForCurrent"
-          />
+
+          <div class="mb-50 w-full min-w-0" v-else>
+            <TypeWord
+              :word="word"
+              :question="data.question"
+              :practiceType="currentPracticeType"
+              :phaseKey="currentPhaseKey"
+              @complete="nav.next"
+              @wrong="session.onTypeWrong"
+              @mastered="session.onWordMastered"
+              @know="session.onWordKnow"
+              @skip="session.skip"
+              @quickMark="isQuickMarkWordList = true"
+              @toggle-simple="session.toggleWordSimpleForCurrent"
+            />
+          </div>
         </div>
       </div>
     </template>
@@ -655,38 +658,26 @@ useEvents([
   @apply w-full h-full flex justify-center overflow-hidden;
 }
 
+.practice-word-shell {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .practice-word {
   @apply h-full flex flex-col justify-between items-center relative text-2xl;
-  width: var(--toolbar-width);
+  width: min(var(--toolbar-width), 100%);
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: clamp(0.75rem, 2.5vw, 1.5rem);
+  box-sizing: border-box;
 }
 
 @media (max-width: 768px) {
   .practice-word {
     width: 100%;
-
-    .absolute.z-1.top-4 {
-      /* // 提高层级，确保不被遮挡*/
-      z-index: 100;
-
-      .center.gap-2.cursor-pointer {
-        min-height: 44px;
-        min-width: 44px;
-        padding: 0.5rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        .word {
-          /*// 文字不拦截点击*/
-          pointer-events: none;
-        }
-
-        .arrow {
-          /*// 箭头图标不拦截点击*/
-          pointer-events: none;
-        }
-      }
-    }
   }
 }
 

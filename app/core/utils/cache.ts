@@ -42,9 +42,17 @@ export type PracticeWordCacheStored = PracticeWordCache | PracticeWordCacheCompa
 
 export type PracticeArticleCache = {
   practiceData: {
+    lessonKey?: string
     sectionIndex: number
     sentenceIndex: number
     wordIndex: number
+    drafts?: string[]
+    progressivePhase?: 'words' | 'sentence'
+    progressiveReady?: boolean
+    sentenceReady?: boolean
+    shuffle?: number[]
+    sentenceTyped?: boolean
+    sentenceHadError?: boolean
   }
   statStoreData: PracticeState
 }

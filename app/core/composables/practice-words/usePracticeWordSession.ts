@@ -285,11 +285,11 @@ export function usePracticeWordSession(options: PracticeWordSessionOptions) {
     const taskWords = cloneDeep(options.getTaskWords())
     const ignoreSet = [store.allIgnoreWordsSet, store.knownWordsSet][settingStore.ignoreSimpleWord ? 0 : 1]
     if (getPracticeMode() === WordPracticeMode.Shuffle) {
-      taskWords.review = shuffle(taskWords.review.filter(word => !ignoreSet.has(word.word)))
+      taskWords.review = shuffle(taskWords.review.filter(word => !ignoreSet.has(word.word.toLowerCase())))
     } else {
       store.sdict.lastLearnIndex -= statStore.newWordNumber
-      taskWords.new = taskWords.new.filter(word => !ignoreSet.has(word.word))
-      taskWords.review = taskWords.review.filter(word => !ignoreSet.has(word.word))
+      taskWords.new = taskWords.new.filter(word => !ignoreSet.has(word.word.toLowerCase()))
+      taskWords.review = taskWords.review.filter(word => !ignoreSet.has(word.word.toLowerCase()))
     }
     return taskWords
   }

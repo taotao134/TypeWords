@@ -39,6 +39,10 @@ const setAudioRefValue = (key: string, value: any) => {
       case 'playbackRate':
         instance.audioRef.playbackRate = value
         break
+      case 'onended':
+      case 'onerror':
+        instance.audioRef[key] = value
+        break
       default:
         break
     }
@@ -87,8 +91,8 @@ defineExpose(
       src: '',
       volume: 0,
       playbackRate: 1,
-      play: () => void 0,
-      pause: () => void 0,
+      play: () => instance?.audioRef?.play() ?? Promise.resolve(),
+      pause: () => instance?.audioRef?.pause(),
     },
     {
       get(target, key) {
@@ -97,8 +101,6 @@ defineExpose(
         if (key === 'src') return instance?.audioRef?.src
         if (key === 'volume') return instance?.audioRef?.volume
         if (key === 'playbackRate') return instance?.audioRef?.playbackRate
-        if (key === 'play') instance?.audioRef?.play()
-        if (key === 'pause') instance?.audioRef?.pause()
         return target[key]
       },
       set(_, key, value) {

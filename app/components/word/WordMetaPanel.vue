@@ -187,15 +187,15 @@ defineExpose({ startPracticeSentence, playSentence })
     <template v-if="word?.phrases?.length">
       <div v-opacity="showDetails">
         <div class="line-white my-2"></div>
-        <div class="flex">
+        <div class="flex min-w-0">
           <div class="label">{{ $t('phrases') }}</div>
-          <div class="flex flex-col">
-            <div class="flex items-center gap-4" v-for="(item, index) in word.phrases" :key="index">
-              <div class="flex gap-space items-center">
+          <div class="flex flex-col flex-1 min-w-0 gap-1">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0" v-for="(item, index) in word.phrases" :key="index">
+              <div class="flex gap-space items-center min-w-0">
                 <ClickableEnglishText class="en" :text="item.c" :word="word.word" :dictation="effective.isWordMasked" />
-                <VolumeIcon :simple="false" title="发音" @click.stop="() => playTtsWithGuide(item.c)" />
+                <VolumeIcon class="shrink-0" :simple="false" title="发音" @click.stop="() => playTtsWithGuide(item.c)" />
               </div>
-              <div class="anim" v-opacity="showTranslation">
+              <div class="anim min-w-0" v-opacity="showTranslation">
                 {{ item.cn }}
               </div>
             </div>
@@ -208,12 +208,12 @@ defineExpose({ startPracticeSentence, playSentence })
     <template v-if="word?.synos?.length">
       <div v-opacity="showDetails">
         <div class="line-white my-2"></div>
-        <div class="flex">
+        <div class="flex min-w-0">
           <div class="label">{{ $t('synonyms') }}</div>
-          <div class="flex flex-col gap-3">
-            <div class="flex" v-for="item in word.synos">
-              <div class="pos en">{{ item.pos }}</div>
-              <div>
+          <div class="flex flex-col flex-1 min-w-0 gap-3">
+            <div class="flex min-w-0" v-for="item in word.synos">
+              <div class="pos en shrink-0">{{ item.pos }}</div>
+              <div class="flex-1 min-w-0">
                 <div v-opacity="showTranslation">
                   {{ item.cn }}
                 </div>
@@ -235,9 +235,9 @@ defineExpose({ startPracticeSentence, playSentence })
       <template v-if="word?.etymology?.length">
         <div v-opacity="showEtymology">
           <div class="line-white my-2"></div>
-          <div class="flex">
+          <div class="flex min-w-0">
             <div class="label">{{ $t('etymology') }}</div>
-            <div>
+            <div class="flex-1 min-w-0">
               <div v-for="item in word.etymology">
                 <div>{{ item.t }}</div>
                 <div>{{ item.d }}</div>
@@ -250,19 +250,19 @@ defineExpose({ startPracticeSentence, playSentence })
       <template v-if="word?.relWords?.root">
         <div v-opacity="showEtymology">
           <div class="line-white my-2"></div>
-          <div class="flex">
+          <div class="flex min-w-0">
             <div class="label">{{ $t('related_words') }}</div>
-            <div class="flex flex-col">
+            <div class="flex flex-col flex-1 min-w-0">
               <div v-if="word.relWords.root">
                 {{ $t('word_root') }}：
                 <ClickableWord class="en" :word="word.relWords.root" />
               </div>
-              <div class="flex" v-for="item in word.relWords.rels">
-                <div class="pos">{{ item.pos }}</div>
-                <div>
-                  <div class="flex items-center gap-4" v-for="itemj in item.words">
+              <div class="flex min-w-0" v-for="item in word.relWords.rels">
+                <div class="pos shrink-0">{{ item.pos }}</div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0" v-for="itemj in item.words">
                     <ClickableWord class="en" :word="itemj.c" />
-                    <div class="cn">{{ itemj.cn }}</div>
+                    <div class="cn min-w-0">{{ itemj.cn }}</div>
                   </div>
                 </div>
               </div>
@@ -277,6 +277,8 @@ defineExpose({ startPracticeSentence, playSentence })
 <style scoped lang="scss">
 .word-meta {
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 
   .label {
     width: 7rem;
@@ -306,10 +308,25 @@ defineExpose({ startPracticeSentence, playSentence })
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .word-meta {
     .label {
-      @apply w-unset mr-2;
+      width: 4.5rem;
+    }
+
+    .sentence,
+    .sentence-typing {
+      margin-inline: 0;
+      padding-inline: 0.35rem;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .word-meta {
+    .label {
+      width: auto;
+      margin-right: 0.5rem;
     }
 
     :deep(.pos) {

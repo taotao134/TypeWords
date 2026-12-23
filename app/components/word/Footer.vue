@@ -59,7 +59,7 @@ const showSkipStep = computed(() => flowDisplay.value.showSkipStep)
 </script>
 
 <template>
-  <div class="footer">
+  <div class="footer" :class="{ hide: !settingStore.showToolbar }">
     <Tooltip
       :title="`${settingStore.showToolbar ? $t('collapse') : $t('expand')}(${settingStore.shortcutKeyMap[ShortcutKey.ToggleToolbar]})`"
     >
@@ -74,7 +74,7 @@ const showSkipStep = computed(() => flowDisplay.value.showSkipStep)
     <div class="bottom">
       <StageProgress :stages="stages" />
 
-      <div class="flex justify-between items-center">
+      <div class="footer-main flex flex-wrap justify-between items-center gap-x-3 gap-y-1.5">
         <div class="stat">
           <div class="row">
             <Tooltip title="进度 / 错误数 / 单词数">
@@ -107,7 +107,7 @@ const showSkipStep = computed(() => flowDisplay.value.showSkipStep)
             <div class="name">{{ $t('total_words') }}</div>
           </div>
         </div>
-        <div class="flex gap-2 justify-center items-center" id="toolbar-icons">
+        <div class="flex gap-2 justify-center items-center shrink-0" id="toolbar-icons">
           <SettingDialog type="word" />
 
           <VolumeSettingMiniDialog />
@@ -162,7 +162,9 @@ const showSkipStep = computed(() => flowDisplay.value.showSkipStep)
 <style scoped lang="scss">
 .footer {
   flex-shrink: 0;
-  width: var(--toolbar-width);
+  width: min(var(--toolbar-width), 100%);
+  max-width: 100%;
+  container-type: inline-size;
   position: relative;
   z-index: 20; // 提高z-index确保在最上方
 
@@ -171,54 +173,135 @@ const showSkipStep = computed(() => flowDisplay.value.showSkipStep)
     margin-top: 3rem;
 
     .progress-wrap {
-      bottom: calc(100% + 1.8rem);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      bottom: 0.85rem;
     }
   }
 
   .bottom {
     @apply relative w-full box-border rounded-xl bg-second shadow-lg z-10 mb-3;
-    padding: 0.2rem var(--space) calc(0.4rem + env(safe-area-inset-bottom, 0px)) var(--space);
+    padding: 0.25rem max(var(--space), 0.75rem) calc(0.45rem + env(safe-area-inset-bottom, 0px));
 
     .stat {
       @apply flex justify-around gap-[var(--stat-gap)] mt-1;
+      min-width: 0;
+      flex-shrink: 1;
 
       .row {
         @apply flex flex-col items-center gap-1 text-gray;
+        min-width: 0;
 
         .line {
           height: 1px;
           width: 100%;
           background: var(--color-sub-gray);
         }
+
+        .name {
+          white-space: nowrap;
+        }
       }
     }
   }
 
   .progress-wrap {
-    width: var(--toolbar-width);
-    transition: bottom 0.3s ease;
+    position: fixed;
+    left: calc(var(--aside-width) + clamp(0.5rem, 2vw, 1rem));
+    right: clamp(0.5rem, 2vw, 1rem);
+    width: auto;
+    max-width: var(--toolbar-width);
+    margin-inline: auto;
+    bottom: 0.85rem;
     padding: 0 0.6rem;
     box-sizing: border-box;
-    position: fixed;
-    bottom: 1rem;
-    z-index: 1; // 确保进度条也在最上方
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.25s ease,
+      bottom 0.3s ease;
+    z-index: 1;
   }
 
   .arrow {
     position: absolute;
-    top: -40%;
+    top: -1.95rem;
     left: 50%;
+    transform: translateX(-50%) rotate(-90deg);
+    z-index: 25;
     cursor: pointer;
     transition:
       top 0.5s ease,
       transform 0.5s ease;
-    transform: rotate(-90deg);
-    padding: 0.5rem;
+    padding: 0.35rem;
     font-size: 1.2rem;
 
     &.down {
-      top: -90%;
-      transform: rotate(90deg);
+      top: -3.2rem;
+      transform: translateX(-50%) rotate(90deg);
+    }
+  }
+}
+
+// 依据底部工具栏自身宽度自适应排版，兼容宽屏展开侧边栏与窄屏窗口
+@container (max-width: 600px) {
+  .footer {
+    .bottom {
+      padding: 0.25rem 0.6rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+      border-radius: 0.65rem;
+
+      .stat {
+        gap: 0.55rem;
+
+        .row {
+          gap: 0.15rem;
+          font-size: 0.85rem;
+
+          .num {
+            font-size: 0.85rem;
+          }
+
+          .name {
+            font-size: 0.72rem;
+          }
+        }
+      }
+
+      #toolbar-icons {
+        gap: 0.2rem;
+      }
+    }
+  }
+}
+
+@container (max-width: 470px) {
+  .footer {
+    .bottom {
+      .footer-main {
+        justify-content: center;
+      }
+
+      .stat {
+        width: 100%;
+        justify-content: space-around;
+      }
+
+      #toolbar-icons {
+        width: 100%;
+        justify-content: space-evenly;
+      }
+    }
+  }
+}
+
+@container (max-width: 360px) {
+  .footer {
+    .bottom {
+      .stat .row:nth-child(n + 3) {
+        display: none;
+      }
     }
   }
 }
@@ -227,52 +310,7 @@ const showSkipStep = computed(() => flowDisplay.value.showSkipStep)
   .footer {
     width: 100%;
 
-    .bottom {
-      padding: 0.3rem 0.5rem 0.5rem 0.5rem;
-      border-radius: 0.4rem;
-
-      .stat {
-        margin-top: 0.3rem;
-        gap: 0.2rem;
-        flex-direction: row;
-        overflow-x: auto;
-
-        .row {
-          min-width: 3.5rem;
-          gap: 0.2rem;
-
-          .num {
-            font-size: 0.8rem;
-            font-weight: bold;
-          }
-
-          .name {
-            font-size: 0.7rem;
-          }
-        }
-      }
-
-      // 移动端按钮组调整 - 改为网格布局
-      .flex.gap-2 {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 0.4rem;
-        justify-content: center;
-
-        .base-icon {
-          padding: 0.3rem;
-          font-size: 1rem;
-          min-height: 44px;
-          min-width: 44px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-      }
-    }
-
     .progress-wrap {
-      width: 100%;
       padding: 0 0.5rem;
       bottom: 0.5rem;
     }
@@ -280,52 +318,6 @@ const showSkipStep = computed(() => flowDisplay.value.showSkipStep)
     .arrow {
       font-size: 1rem;
       padding: 0.3rem;
-    }
-  }
-}
-
-// 超小屏幕适配
-@media (max-width: 480px) {
-  .footer {
-    .bottom {
-      padding: 0.2rem 0.3rem 0.3rem 0.3rem;
-
-      .stat {
-        margin-top: 0.2rem;
-        gap: 0.1rem;
-
-        .row {
-          min-width: 3rem;
-          gap: 0.1rem;
-
-          .num {
-            font-size: 0.7rem;
-          }
-
-          .name {
-            font-size: 0.6rem;
-          }
-
-          // 隐藏部分统计信息，只保留关键数据
-          &:nth-child(n + 3) {
-            display: none;
-          }
-        }
-      }
-
-      .flex.gap-2 {
-        gap: 0.2rem;
-
-        .base-icon {
-          padding: 0.2rem;
-          font-size: 0.9rem;
-        }
-      }
-    }
-
-    .progress-wrap {
-      padding: 0 0.3rem;
-      bottom: 0.3rem;
     }
   }
 }

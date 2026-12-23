@@ -13,13 +13,16 @@
 <style scoped lang="scss">
 .page {
   min-height: calc(100vh - 1.2rem);
+  max-width: 100%;
+  box-sizing: border-box;
   margin-top: 1.2rem;
+  padding-inline: clamp(0.75rem, 2vw, 1.25rem);
 }
 
 
 @media (max-width: 768px) {
   .page {
-    width: 100vw !important;
+    width: 100% !important;
     margin-top: 0.5rem;
     min-height: calc(100vh - 0.5rem);
     padding: 0 0.5rem;

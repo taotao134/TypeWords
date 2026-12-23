@@ -126,10 +126,10 @@ export const useBaseStore = defineStore('base', {
         .concat(this.simpleWords.map((v: string) => v.toLowerCase()))
     },
     knownWordsSet(): Set<string> {
-      return new Set<string>(this.known.words.map((v: Word) => v.word))
+      return new Set<string>(this.knownWords)
     },
     allIgnoreWordsSet(): Set<string> {
-      return new Set<string>(this.known.words.map((v: Word) => v.word).concat(this.simpleWords.map((v: string) => v)))
+      return new Set<string>(this.allIgnoreWords)
     },
     sdict(): Dict {
       if (this.word.studyIndex >= 0) {

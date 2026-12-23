@@ -24,7 +24,8 @@ const init = useInit()
 
 function toggleExpand(n: boolean) {
   expand = n
-  document.documentElement.style.setProperty('--aside-width', n ? '14rem' : '4.5rem')
+  // 仅更新桌面端变量，避免覆盖窄屏媒体查询中的 --aside-width: 0px
+  document.documentElement.style.setProperty('--desktop-aside-width', n ? '14rem' : '4.5rem')
 }
 
 watch(
@@ -91,6 +92,10 @@ function onMouseLeave() {
           <IconFluentBookLetter20Regular />
           <span>{{ $t('articles') }}</span>
         </NuxtLink>
+        <NuxtLink to="/learning" class="row" :title="$t('learning_library', 'Learning library')">
+          <IconFluentBook20Regular />
+          <span>{{ $t('learning_library', 'Learning library') }}</span>
+        </NuxtLink>
         <NuxtLink to="/feedback" class="row">
           <IconFluentCommentEdit20Regular />
           <span>{{ $t('feedback') }}</span>
@@ -120,10 +125,6 @@ function onMouseLeave() {
     <!-- 移动端顶部菜单栏 -->
     <div class="mobile-top-nav" :class="{ collapsed: settingStore.mobileNavCollapsed }">
       <div class="nav-items">
-        <div class="nav-item" @click="router.push('/')" :class="{ active: route.path === '/' }">
-          <IconFluentHome20Regular />
-          <span>{{ $t('home_page') }}</span>
-        </div>
         <div class="nav-item" @click="router.push('/words')" :class="{ active: route.path?.includes('/words') }">
           <IconFluentTextUnderlineDouble20Regular />
           <span>{{ $t('words') }}</span>
@@ -132,6 +133,10 @@ function onMouseLeave() {
           <IconFluentBookLetter20Regular />
           <span>{{ $t('articles') }}</span>
         </div>
+        <NuxtLink to="/learning" class="nav-item" :class="{ active: route.path === '/learning' }">
+          <IconFluentBook20Regular />
+          <span>{{ $t('learning_library', 'Learning library') }}</span>
+        </NuxtLink>
         <div class="nav-item" @click="router.push('/setting')" :class="{ active: route.path === '/setting' }">
           <IconFluentSettings20Regular />
           <span>{{ $t('setting') }}</span>
@@ -146,7 +151,7 @@ function onMouseLeave() {
 
     <IeDialog />
 
-    <div class="flex-1 z-1 relative main-content overflow-x-hidden">
+    <div class="flex-1 z-1 relative main-content">
       <div
         class="mt-3 center relative z-9999 pointer-events-none"
         @click="router.push('/setting?index=6 ')"
@@ -200,6 +205,7 @@ function onMouseLeave() {
   height: 100%;
   display: flex;
   background: var(--color-primary);
+  --mobile-top-nav-offset: 0px;
 }
 
 .aside {
@@ -208,6 +214,7 @@ function onMouseLeave() {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   justify-content: space-between;
   box-shadow: rgb(0 0 0 / 3%) 0px 0px 12px 0px;
   width: var(--aside-width);
@@ -261,6 +268,8 @@ function onMouseLeave() {
       align-items: center;
       padding: 0.5rem;
       cursor: pointer;
+      text-decoration: none;
+      color: var(--color-main-text);
       transition: all 0.2s;
       min-height: 44px;
       min-width: 44px;
@@ -336,14 +345,25 @@ function onMouseLeave() {
 }
 
 .main-content {
+  min-width: 0;
+  overflow-x: clip;
+  transition: padding-top 0.3s ease;
   // 移动端时为主内容区域添加顶部内边距，避免被顶部菜单遮挡
   @media (max-width: 768px) {
-    padding-top: 4rem;
+    padding-top: var(--mobile-top-nav-offset);
   }
 }
 
 // 移动端隐藏左侧菜单栏
 @media (max-width: 768px) {
+  .layout {
+    --mobile-top-nav-offset: 4.85rem;
+  }
+
+  .layout:has(.mobile-top-nav.collapsed) {
+    --mobile-top-nav-offset: 1.5rem;
+  }
+
   .aside {
     display: none;
   }
@@ -364,4 +384,13 @@ function onMouseLeave() {
     display: none;
   }
 }
+
+.layout:has(.compact-practice) {
+  background: var(--color-reverse-white);
+  --aside-width: 0px;
+  --mobile-top-nav-offset: 0px;
+  .aside, .mobile-top-nav { display: none; }
+  .main-content { padding-top: 0; }
+}
+
 </style>

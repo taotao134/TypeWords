@@ -9,6 +9,7 @@ interface IProps {
   dictation: boolean
   highLight?: boolean
   word: string
+  lookup?: (event: MouseEvent, word: string) => void
 }
 
 const props = withDefaults(defineProps<IProps>(), {
@@ -23,7 +24,8 @@ const playWordAudio = usePlayWordAudio()
 const tokens = computed(() => splitEnglishText(props.text))
 
 function onWordClick(e: MouseEvent, token: string) {
-  lookupWord(e, token, playWordAudio)
+  if (props.lookup) props.lookup(e, token)
+  else lookupWord(e, token, playWordAudio)
 }
 
 /** 与 SentenceHightLightWord 一致：仅目标词（含变形）应用高亮 / 默写遮罩 */

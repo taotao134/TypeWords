@@ -7,9 +7,11 @@ import PracticeLayout from '@/components/PracticeLayout.vue'
 import SettingDialog from '@/components/setting/SettingDialog.vue'
 import { DICT_LIST } from '@/core/config/env.ts'
 import { genArticleSectionData, usePlayArticleTextAudio, usePlaySentenceAudio } from '@/core/hooks/article.ts'
+import type { ArticleTextAudio } from '@/core/hooks/article.ts'
 import { useArticleOptions } from '@/core/hooks/dict.ts'
 import { useOnKeyboardEventListener, useStartKeyboardEventListener } from '@/core/hooks/event.ts'
 import { useDisableEventListener } from '@/core/hooks/event'
+import { cancelWordPracticeAudio } from '@/core/hooks/sound'
 import useTheme from '@/core/hooks/theme.ts'
 import ArticleAudio from '@/components/article/ArticleAudio.vue'
 import EditSingleArticleModal from '@/components/article/EditSingleArticleModal.vue'
@@ -19,7 +21,7 @@ import { usePracticeStore } from '@/core/stores/practice.ts'
 import { useRuntimeStore } from '@/core/stores/runtime.ts'
 import { useSettingStore } from '@/core/stores/setting.ts'
 import { getDefaultArticle, getDefaultDict, getDefaultWord } from '@/core/types/func.ts'
-import type { Article, ArticleItem, ArticleWord, Dict, Statistics, Word } from '@/core/types/types.ts'
+import type { Article, ArticleItem, ArticleSentencePlayback, ArticleWord, Dict, Statistics, Word } from '@/core/types/types.ts'
 import {
   _getDictDataByUrl,
   _nextTick,
@@ -54,6 +56,7 @@ let loading = $ref<boolean>(false)
 let allWrongWords = new Set()
 let editArticle = $ref<Article>(getDefaultArticle())
 let audioRef = $ref<HTMLAudioElement>()
+let activeAudioRate: number | undefined
 let timer = $ref<ReturnType<typeof setInterval> | number>(0)
 let isFocus = true
 let isTyped = $ref(false)
@@ -62,6 +65,7 @@ let lock = false
 
 function write() {
   // console.log('write')
+  settingStore.articleStudyMode = null
   settingStore.dictation = true
   repeat()
 }
@@ -84,10 +88,16 @@ function prev() {
 }
 
 const toggleShowTranslate = () => (settingStore.translate = !settingStore.translate)
-const toggleDictation = () => (settingStore.dictation = !settingStore.dictation)
+function toggleDictation() {
+  settingStore.dictation = Boolean(settingStore.articleStudyMode) || !settingStore.dictation
+  settingStore.articleStudyMode = null
+}
 const togglePanel = () => (settingStore.showPanel = !settingStore.showPanel)
 const skip = () => typingArticleRef?.nextSentence()
-const collect = () => toggleArticleCollect(articleData.article)
+const collect = (event?: KeyboardEvent) => {
+  if (event && typingArticleRef?.confirmWithEnter(event)) return
+  toggleArticleCollect(articleData.article)
+}
 const shortcutKeyEdit = () => edit()
 
 function toggleConciseMode() {
@@ -117,7 +127,7 @@ async function init() {
     dict = store.article.bookList.find(v => v.id == dictId)
     let r = await fetch(resourceWrap(DICT_LIST.ARTICLE.ALL))
     let book_list = await r.json()
-    if (!dict) dict = book_list.find(v => v.id === dictId) as Dict
+    if (!dict) dict = book_list.find(v => String(v.id) === dictId) as Dict
     if (dict && dict.id) {
       //如果是不是自定义词典，就请求数据
       if (!dict.custom) dict = await _getDictDataByUrl(dict, DictType.article)
@@ -139,9 +149,9 @@ async function init() {
 
 const initAudio = () => {
   _nextTick(() => {
-    if (import.meta.server) return
+    if (import.meta.server || !audioRef) return
     audioRef.volume = settingStore.articleSoundVolume / 100
-    audioRef.playbackRate = settingStore.articleSoundSpeed
+    audioRef.playbackRate = activeAudioRate ?? settingStore.articleSoundSpeed
   })
 }
 
@@ -184,6 +194,8 @@ onActivated(() => {
 onMounted(() => {
   document.removeEventListener('visibilitychange', onvisibilitychange)
   document.addEventListener('visibilitychange', onvisibilitychange)
+  window.speechSynthesis?.getVoices()
+  desktopSpeechBridge()?.addEventListener('message', onDesktopSpeechResult)
 
   console.log('onMounted')
   if (store.sbook?.articles?.length) {
@@ -200,6 +212,8 @@ onMounted(() => {
 })
 
 async function unmount() {
+  stopPracticeAudio()
+  desktopSpeechBridge()?.removeEventListener('message', onDesktopSpeechResult)
   document.removeEventListener('visibilitychange', onvisibilitychange)
   console.log('onUnmounted')
   const cache = await getPracticeArticleCacheLocal()
@@ -216,7 +230,7 @@ async function unmount() {
 
 onUnmounted(unmount)
 
-useStartKeyboardEventListener()
+useStartKeyboardEventListener(() => !settingStore.articleStudyMode)
 useDisableEventListener(() => loading)
 
 const onvisibilitychange = async () => {
@@ -226,22 +240,24 @@ const onvisibilitychange = async () => {
     runtimeStore.globalLoading = true
     try {
       const cache = await articlePersistence.fetch()
-      if (cache) {
-        statStore.$patch(cache.statStoreData)
-        typingArticleRef?.applyPracticeCache?.(cache)
-      }
+      if (cache) typingArticleRef?.applyPracticeCache?.(cache)
     } finally {
       runtimeStore.globalLoading = false
     }
   }
 }
 
-function setArticle(val: Article) {
+let practicePaused = $ref<boolean>(false)
+function resetSession() {
+  statStore.inputWordNumber = 0
   statStore.wrong = 0
-  statStore.total = 0
   statStore.startDate = Date.now()
   statStore.spend = 0
   allWrongWords = new Set()
+}
+function setArticle(val: Article) {
+  resetSession()
+  statStore.total = 0
   articleData.list[store.sbook.lastLearnIndex] = val
   articleData.article = val
   let ignoreSet = [store.allIgnoreWordsSet, store.knownWordsSet][settingStore.ignoreSimpleWord ? 0 : 1]
@@ -258,7 +274,7 @@ function setArticle(val: Article) {
   isTyped = false
   clearInterval(timer)
   timer = setInterval(() => {
-    if (isFocus) {
+    if (isFocus && !practicePaused) {
       statStore.spend += 1000
     }
   }, 1000)
@@ -415,20 +431,131 @@ useEvents([
   [ShortcutKey.EditArticle, shortcutKeyEdit],
 ])
 
-const { playSentenceAudio } = usePlaySentenceAudio()
-const { playArticleTextAudio } = usePlayArticleTextAudio()
+const { playSentenceAudio, stopSentenceAudio } = usePlaySentenceAudio()
+const { playArticleTextAudio, stopArticleTextAudio } = usePlayArticleTextAudio()
+let audioRequest = 0
+let usingDesktopSpeech = false
 
-function play2(e) {
+function desktopSpeechBridge() {
+  const host = window as Window & { chrome?: { webview?: EventTarget & { postMessage: (data: object) => void } } }
+  return host.chrome?.webview
+}
+
+function speechUnavailable() {
+  Toast.warning($t('article_voice_unavailable', 'Install an English system voice to use speech playback.'))
+}
+
+function onDesktopSpeechResult(event: Event) {
+  const { data } = event as MessageEvent
+  if (data?.type === 'typewords:article-speech-result' && data.id === audioRequest && !data.ok) speechUnavailable()
+}
+
+function stopPracticeAudio() {
+  audioRequest++
+  stopSentenceAudio(audioRef)
+  activeAudioRate = undefined
+  if (audioRef) audioRef.playbackRate = settingStore.articleSoundSpeed
+  stopArticleTextAudio()
+  cancelWordPracticeAudio()
+  window.speechSynthesis?.resume()
+  if (usingDesktopSpeech) {
+    desktopSpeechBridge()?.postMessage({ type: 'typewords:article-speech-stop' })
+    usingDesktopSpeech = false
+  }
+  return audioRequest
+}
+
+function playLocalSpeech(parts: string[], request: number, rate = settingStore.articleSoundSpeed) {
+  const synth = window.speechSynthesis
+  const speakOnDesktop = () => {
+    const desktop = desktopSpeechBridge()
+    if (!desktop) return speechUnavailable()
+    usingDesktopSpeech = true
+    desktop.postMessage({
+      type: 'typewords:article-speak',
+      id: request,
+      parts,
+      uk: settingStore.soundType === 'uk',
+      rate,
+      volume: settingStore.articleSoundVolume,
+    })
+  }
+  if (!synth) return speakOnDesktop()
+
+  function start() {
+    if (request !== audioRequest) return
+    const locale = settingStore.soundType === 'uk' ? 'en-GB' : 'en-US'
+    const voices = synth.getVoices().filter(voice => voice.localService && /^en\b/i.test(voice.lang))
+    const voice = voices.find(voice => voice.lang.toLowerCase() === locale.toLowerCase()) ?? voices[0]
+    if (!voice) return speakOnDesktop()
+
+    function speak(index: number) {
+      if (request !== audioRequest || index >= parts.length) return
+      const utterance = new SpeechSynthesisUtterance(parts[index])
+      utterance.voice = voice
+      utterance.lang = voice.lang
+      utterance.rate = rate
+      utterance.volume = settingStore.articleSoundVolume / 100
+      utterance.onend = () => speak(index + 1)
+      utterance.onerror = () => {
+        if (request === audioRequest) speechUnavailable()
+      }
+      synth.speak(utterance)
+    }
+
+    synth.resume()
+    speak(0)
+  }
+
+  if (synth.getVoices().length) {
+    start()
+  } else {
+    // The voice list can arrive asynchronously on first use in WebView2.
+    const ready = () => {
+      clearTimeout(timeout)
+      synth.removeEventListener('voiceschanged', ready)
+      start()
+    }
+    const timeout = setTimeout(ready, 800)
+    synth.addEventListener('voiceschanged', ready)
+  }
+}
+
+function playWords(words: string[]) {
+  playLocalSpeech(words, stopPracticeAudio())
+}
+
+function play2(e: ArticleSentencePlayback) {
+  if (audioRef) audioRef.volume = settingStore.articleSoundVolume / 100
+  if (!settingStore.articleSound && !e.handle && !e.dictation) return
+  const request = stopPracticeAudio()
+  const rate = e.rate ?? settingStore.articleSoundSpeed
+  const repeats = e.repeats ?? 1
   _nextTick(() => {
-    if (settingStore.articleSound || e.handle) {
-      playSentenceAudio(e.sentence, audioRef)
+    if (request !== audioRequest) return
+    const [start, end] = e.sentence.audioPosition ?? []
+    if (e.dictation && (!audioRef?.src || !(end === -1 || end > start))) {
+      playLocalSpeech(Array.from({ length: repeats }, () => e.sentence.text), request, rate)
+    } else {
+      activeAudioRate = rate
+      if (audioRef) audioRef.playbackRate = rate
+      function playRepeat(remaining: number) {
+        if (request !== audioRequest) return
+        if (remaining > 0) playSentenceAudio(e.sentence, audioRef, () => playRepeat(remaining - 1))
+        else {
+          activeAudioRate = undefined
+          if (audioRef) audioRef.playbackRate = settingStore.articleSoundSpeed
+        }
+      }
+      playRepeat(repeats)
     }
   })
 }
 
-function playArticleHeadAudio(e) {
+function playArticleHeadAudio(e: ArticleTextAudio) {
+  const request = stopPracticeAudio()
   _nextTick(() => {
-    playArticleTextAudio(e, audioRef)
+    if (request === audioRequest) playArticleTextAudio(e, audioRef)
   })
 }
 
@@ -448,8 +575,13 @@ provide('currentPractice', currentPractice)
         ref="typingArticleRef"
         @wrong="wrong"
         @next="next"
+        @switch-lesson="store.sbook.lastLearnIndex += $event"
+        @pause-change="practicePaused = $event"
+        @reset-session="resetSession"
         @nextWord="nextWord"
         @play="play2"
+        @play-words="playWords"
+        @stop-audio="stopPracticeAudio"
         @play-article-text-audio="playArticleHeadAudio"
         @replay="setArticle(articleData.article)"
         @complete="complete"
@@ -476,6 +608,7 @@ provide('currentPractice', currentPractice)
     </template>
     <template v-slot:footer>
       <div class="footer pb-3">
+        <div id="article-practice-keyboard-dock"></div>
         <div class="center h-10">
           <Tooltip
             :title="`${settingStore.showToolbar ? $t('collapse') : $t('expand')}(${settingStore.shortcutKeyMap[ShortcutKey.ToggleToolbar]})`"
@@ -529,7 +662,7 @@ provide('currentPractice', currentPractice)
               <div class="flex gap-2 center">
                 <SettingDialog type="article" />
 
-                <BaseIcon :title="`下一句(${settingStore.shortcutKeyMap[ShortcutKey.Next]})`" @click="skip">
+                <BaseIcon :title="`跳过本句(${settingStore.shortcutKeyMap[ShortcutKey.Next]})`" @click="skip">
                   <IconFluentArrowBounce20Regular class="transform-rotate-180" />
                 </BaseIcon>
                 <BaseIcon
@@ -539,7 +672,7 @@ provide('currentPractice', currentPractice)
                   <IconFluentReplay20Regular />
                 </BaseIcon>
                 <BaseIcon
-                  @click="settingStore.dictation = !settingStore.dictation"
+                  @click="toggleDictation"
                   :title="`开关默写模式(${settingStore.shortcutKeyMap[ShortcutKey.ToggleDictation]})`"
                 >
                   <IconFluentEyeOff16Regular v-if="settingStore.dictation" />
@@ -579,8 +712,17 @@ provide('currentPractice', currentPractice)
 </template>
 
 <style scoped lang="scss">
+:global(.footer-hide:has(#article-practice-keyboard-dock > *) .footer-wrap) {
+  bottom: calc(0.3rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+:global(.footer-hide .footer:has(#article-practice-keyboard-dock > *) .bottom) {
+  display: none;
+}
+
 .footer {
-  width: var(--article-toolbar-width);
+  width: min(var(--article-toolbar-width), 100%);
+  max-width: 100%;
   @apply bg-primary;
 
   .bottom {

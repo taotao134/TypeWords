@@ -8,6 +8,9 @@ const settingStore = useSettingStore()
 
 <template>
   <div>
+    <SettingItem :title="$t('article_auto_advance_sentence', 'Continue automatically after a correct sentence')">
+      <Switch v-model="settingStore.articleAutoAdvanceSentence" />
+    </SettingItem>
     <SettingItem :title="$t('ignore_symbols_numbers_names')">
       <Switch v-model="settingStore.ignoreSymbol" />
     </SettingItem>

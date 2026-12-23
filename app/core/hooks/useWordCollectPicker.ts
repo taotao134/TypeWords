@@ -30,7 +30,7 @@ export function closeWordCollectPicker() {
   wordCollectPickerState.excludeDictId = ''
 }
 
-export function openWordCollectPicker(word: Word, anchor: HTMLElement, options?: { excludeDictId?: string }) {
+export function openWordCollectPicker(word: Word, anchor: HTMLElement | { x: number; y: number }, options?: { excludeDictId?: string }) {
   wordCollectPickerState.word = word
   wordCollectPickerState.excludeDictId = options?.excludeDictId ?? ''
   wordCollectPickerState.creating = false

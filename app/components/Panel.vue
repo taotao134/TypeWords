@@ -31,9 +31,17 @@ provide(
 </template>
 <style scoped lang="scss">
 .panel {
-  width: var(--panel-width);
+  width: min(var(--panel-width), 100%);
+  max-width: 100%;
   background: var(--color-second);
   @apply shadow-lg flex flex-col h-full rounded-xl;
+}
+
+@media (max-width: 1439px) {
+  .panel {
+    width: min(var(--panel-width), calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+  }
 }
 
 @media (max-width: 768px) {

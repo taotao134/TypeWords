@@ -176,7 +176,7 @@ defineExpose({
         {{ word.word }}
       </div>
       <div
-        class="mt-2 min-w-120 pb-1 dictation"
+        class="mt-2 w-full max-w-120 min-w-[min(18rem,100%)] pb-1 dictation"
         :style="{ minHeight: wordFontSize + 'px' }"
         :class="showWordResult ? (isWordCorrect ? 'right' : 'wrong') : ''"
       >

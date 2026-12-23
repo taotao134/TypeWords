@@ -14,7 +14,8 @@
   --color-scrollbar: #c1c1c1;
 
   --color-sub-gray: #c0bfbf;
-  --aside-width: 4.5rem;
+  --desktop-aside-width: 4.5rem;
+  --aside-width: var(--desktop-aside-width);
 
   --article-width: 50vw;
   --article-toolbar-width: 50vw;
@@ -168,13 +169,14 @@ html.dark {
 
 @media (max-width: 768px) {
   :root {
-    --toolbar-width: 100vw;
-    --panel-width: 100vw;
-    --article-width: 100vw;
-    --article-toolbar-width: 100vw;
+    --aside-width: 0px;
+    --toolbar-width: 100%;
+    --panel-width: 100%;
+    --article-width: 100%;
+    --article-toolbar-width: 100%;
     --space: 0.5rem;
     --stat-gap: 0.3rem;
-    --article-panel-width: 100vw;
+    --article-panel-width: 100%;
     --word-panel-margin-left: 0;
   }
 }
@@ -216,7 +218,8 @@ html.dark {
 html,
 body {
   //font-size: 1px;
-  @apply p-0 m-0 overflow-x-hidden;
+  @apply p-0 m-0;
+  overflow-x: clip;
   color: var(--color-main-text);
   font-family: var(--font-family);
   background: var(--color-primary);
