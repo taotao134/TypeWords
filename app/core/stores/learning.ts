@@ -60,6 +60,7 @@ export function toLearningSentence(
   if (!sentence || !book.id || article.id == null) return
   const text = sentence.text.trim()
   if (!text) return
+  const source = article.ukAudio?.lrcPosition.includes(sentence.audioPosition) ? article.ukAudio : article
   return {
     id: JSON.stringify([String(book.id), String(article.id), sectionIndex, sentenceIndex, text]),
     bookId: String(book.id),
@@ -67,9 +68,8 @@ export function toLearningSentence(
     lessonTitle: article.title,
     text,
     translation: sentence.translate?.trim() ?? '',
-    audioSrc: article.ukAudio?.lrcPosition.some(position => position === sentence.audioPosition)
-      ? article.ukAudio.audioSrc : article.audioSrc || '',
-    audioFileId: article.audioFileId || '',
+    audioSrc: source.audioSrc || '',
+    audioFileId: source.audioFileId || '',
     audioPosition: [...(sentence.audioPosition ?? [])],
   }
 }

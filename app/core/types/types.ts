@@ -77,7 +77,7 @@ export interface Article {
   audioSrc: string
   audioFileId: string
   lrcPosition?: number[][]
-  ukAudio?: { audioSrc: string; lrcPosition: number[][] }
+  ukAudio?: { audioSrc: string; audioFileId?: string; lrcPosition: number[][] }
   nameList?: string[]
   questions?: {
     stem: string

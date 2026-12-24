@@ -54,7 +54,7 @@ let articleData = $ref({
 const playbackArticle = computed(() => {
   const article = articleData.article
   const uk = article.ukAudio
-  if (!uk || article.audioFileId || settingStore.soundType !== 'uk' ||
+  if (!uk || (article.audioFileId && !uk.audioFileId) || settingStore.soundType !== 'uk' ||
       uk.lrcPosition.length !== article.lrcPosition?.length) return article
   return { ...article, ...uk }
 })

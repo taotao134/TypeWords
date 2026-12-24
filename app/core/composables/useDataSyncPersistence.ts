@@ -28,10 +28,10 @@ import {
   WEBSITE_VERSION_HASH,
 } from '../config/env'
 import { type BaseState, getDefaultBaseState, getDefaultSettingState, useBaseStore, useSettingStore } from '../stores'
-import type { BackupData, SaveData, Snapshot } from '../types/types.ts'
+import type { BackupData, Dict, SaveData, Snapshot } from '../types/types.ts'
 import { SyncDataType, CompareResult, DictType } from '../types/enum'
 import { Supabase } from '../utils/supabase'
-import { del, get, set } from 'idb-keyval'
+import { del, get, set, setMany } from 'idb-keyval'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Toast } from '@/base'
 
@@ -534,6 +534,21 @@ export function useDataSyncPersistence() {
     }
   }
 
+  // 书架和录音必须同时落盘，空间不足时不留下残缺的教材。
+  async function importArticleBook(book: Dict, recordings: { id: string; file: Blob }[]) {
+    const existing = recordings.length ? (await get(LOCAL_FILE_KEY)) ?? [] : []
+    const data = shakeCommonDict(store.$state)
+    if (data.article.bookList.some(item => item.name === book.name)) {
+      throw new Error('书架上已有同名教材，请修改 book.json 中的 name 后再导入。')
+    }
+    data.article.bookList.push(book)
+    const saved = JSON.stringify({ val: data, version: SAVE_DICT_KEY.version, updated_at: new Date().toISOString() })
+    const entries: [string, unknown][] = [[SAVE_DICT_KEY.key, saved]]
+    if (recordings.length) entries.push([LOCAL_FILE_KEY, [...existing, ...recordings]])
+    await setMany(entries)
+    store.article.bookList.push(book)
+  }
+
   async function prepareDictState(
     state: BaseState = store.$state
   ): Promise<{ data: BaseState; canSyncRemote: boolean }> {
@@ -547,6 +562,7 @@ export function useDataSyncPersistence() {
           .filter(s => !s.audioSrc && s.audioFileId)
           .forEach(a => {
             audioFileIdList.push(a.audioFileId)
+            if (a.ukAudio?.audioFileId) audioFileIdList.push(a.ukAudio.audioFileId)
           })
       })
     }
@@ -605,6 +621,7 @@ export function useDataSyncPersistence() {
     getRemoteData,
     getRemoteMeta,
     saveDictState,
+    importArticleBook,
     forcePushLocalDataToRemote,
     pullAllRemoteToLocal,
     getLocalCompactDataByType,

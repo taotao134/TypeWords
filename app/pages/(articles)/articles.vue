@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { BaseButton, BaseIcon, BasePage, DeleteIcon, PopConfirm, Progress, Toast } from '@/base'
 import Book from '@/components/Book.vue'
+import ArticleBookImport from '@/components/article/ArticleBookImport.vue'
 import { APP_NAME, DICT_LIST } from '@/core/config/env.ts'
 import { useBaseStore } from '@/core/stores/base.ts'
 import { useRuntimeStore } from '@/core/stores/runtime.ts'
@@ -276,9 +277,10 @@ const { data: recommendBookList, isFetching } = useFetch(resourceWrap(DICT_LIST.
     </div>
 
     <div class="card flex flex-col">
-      <div class="flex justify-between">
+      <div class="flex flex-wrap justify-between gap-2">
         <div class="title">{{ $t('my_books') }}</div>
-        <div class="flex gap-4 items-center">
+        <div class="flex flex-wrap gap-4 items-center">
+          <ArticleBookImport v-if="!isMultiple" />
           <PopConfirm title="确认删除所有选中书籍？" @confirm="handleBatchDel" v-if="selectIds.length">
             <BaseIcon class="del" :title="$t('delete')">
               <DeleteIcon />

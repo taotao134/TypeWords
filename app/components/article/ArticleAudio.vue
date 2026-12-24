@@ -53,19 +53,19 @@ const setAudioRefValue = (key: string, value: any) => {
 }
 
 watch(
-  () => props.article.audioFileId,
-  async () => {
-    if (!props.article.audioSrc && props.article.audioFileId) {
-      let list = await get(LOCAL_FILE_KEY)
-      if (list) {
-        let rItem = list.find(file => file.id === props.article.audioFileId)
-        if (rItem) {
-          file = URL.createObjectURL(rItem.file)
-        }
-      }
-    } else {
-      file = null
-    }
+  () => props.article.audioSrc ? '' : props.article.audioFileId,
+  async (id, _, onCleanup) => {
+    file = null
+    if (!id) return
+    let expired = false
+    let url = ''
+    onCleanup(() => {
+      expired = true
+      if (url) URL.revokeObjectURL(url)
+    })
+    const list = await get(LOCAL_FILE_KEY)
+    const item = list?.find(record => record.id === id)
+    if (item && !expired) file = url = URL.createObjectURL(item.file)
   },
   { immediate: true }
 )

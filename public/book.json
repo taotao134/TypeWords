@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "name": "日常英语示例",
+  "lessons": [
+    {
+      "number": 1,
+      "title": "At the station",
+      "titleZh": "在车站",
+      "sentences": [
+        { "en": "Where is the ticket office?", "zh": "售票处在哪里？" },
+        { "en": "It's next to the entrance.", "zh": "就在入口旁边。" }
+      ]
+    }
+  ]
+}
