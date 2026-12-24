@@ -49,6 +49,21 @@ let articleData = $ref({
   list: [],
   article: getDefaultArticle(),
 })
+// 双音源共用练习进度，切换时只替换播放器音源和各句时间轴。
+const playbackArticle = computed(() => {
+  const article = articleData.article
+  const uk = article.ukAudio
+  if (!uk || article.audioFileId || settingStore.soundType !== 'uk' ||
+      uk.lrcPosition.length !== article.lrcPosition?.length) return article
+  return { ...article, ...uk }
+})
+watch(playbackArticle, (recording, previous) => {
+  if (!recording.ukAudio || !recording.lrcPosition) return
+  if (previous?.id === recording.id) stopPracticeAudio()
+  recording.sections.flat().forEach((sentence, index) => {
+    sentence.audioPosition = recording.lrcPosition![index] ?? []
+  })
+})
 let showEditArticle = $ref(false)
 let typingArticleRef = $ref<any>()
 let showConflictNotice = $ref(false)
@@ -654,7 +669,7 @@ provide('currentPractice', currentPractice)
             </div>
             <ArticleAudio
               ref="audioRef"
-              :article="articleData.article"
+              :article="playbackArticle"
               @update-speed="handleSpeedUpdate"
               @update-volume="handleVolumeUpdate"
             ></ArticleAudio>

@@ -27,7 +27,7 @@ import { useFetch } from '@vueuse/core'
 import { DICT_LIST } from '@/core/config/env.ts'
 import { useGetDict } from '@/core/hooks/dict.ts'
 import { DictType, PracticeArticleWordType } from '@/core/types/enum.ts'
-import { usePracticeWordPersistence } from '@/core/composables/usePracticePersistence.ts'
+import { usePracticeArticlePersistence } from '@/core/composables/usePracticePersistence.ts'
 import { getPracticeArticleCacheLocal } from '@/core/utils/cache.ts'
 import { genArticleSectionData, usePlayArticleTextAudio, usePlaySentenceAudio } from '@/core/hooks/article.ts'
 import ClickableEnglishText from '@/components/word/ClickableEnglishText.vue'
@@ -44,7 +44,7 @@ const router = useRouter()
 const route = useRoute()
 const { nav } = useNav()
 
-const practice = usePracticeWordPersistence()
+const practice = usePracticeArticlePersistence()
 // useHead({
 //   title: `${runtimeStore.editDict.name ?? ''}`,
 // })
@@ -73,7 +73,10 @@ async function startPractice() {
 
   studyLoading = true
   const cache = await getPracticeArticleCacheLocal()
-  if (cache) {
+  // 按文章标识定位，兼容目录搜索结果和首行的书籍介绍。
+  const selected = sbook.articles.findIndex(item => item.id === selectArticle.id)
+  const switching = store.sbook.id !== sbook.id || (selected >= 0 && selected !== store.sbook.lastLearnIndex)
+  if (cache && switching) {
     let currentArticle = store.sbook.articles[store.sbook.lastLearnIndex]
     let data: Partial<Statistics> & { title: string; articleId: number } = {
       articleId: Number(currentArticle?.id),
@@ -86,14 +89,16 @@ async function startPractice() {
     store.sbook.statistics.push(data as any)
     await practice.clear()
   }
-  await store.changeBook(sbook)
+  await store.changeBook(getDefaultDict(sbook))
+  if (selected >= 0) store.sbook.lastLearnIndex = selected
+  else if (store.sbook.lastLearnIndex >= store.sbook.articles.length) store.sbook.lastLearnIndex = 0
   studyLoading = false
 
   window.umami?.track('startStudyArticle', {
     name: sbook.name,
     custom: sbook.custom,
     complete: sbook.complete,
-    s: `name:${sbook.name},index:${sbook.lastLearnIndex},title:${sbook.articles[sbook.lastLearnIndex].title}`,
+    s: `name:${sbook.name},index:${store.sbook.lastLearnIndex},title:${store.sbook.articles[store.sbook.lastLearnIndex].title}`,
   })
   nav('/practice-articles/' + sbook.id)
 }

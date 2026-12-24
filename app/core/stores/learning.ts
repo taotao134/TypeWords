@@ -67,7 +67,8 @@ export function toLearningSentence(
     lessonTitle: article.title,
     text,
     translation: sentence.translate?.trim() ?? '',
-    audioSrc: article.audioSrc || '',
+    audioSrc: article.ukAudio?.lrcPosition.some(position => position === sentence.audioPosition)
+      ? article.ukAudio.audioSrc : article.audioSrc || '',
     audioFileId: article.audioFileId || '',
     audioPosition: [...(sentence.audioPosition ?? [])],
   }

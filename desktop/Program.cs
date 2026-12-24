@@ -153,6 +153,7 @@ internal sealed class TypeWordsWindow : Form
                 }
             };
             browser.Settings.IsWebMessageEnabled = true;
+            BindPracticeShortcut(browser);
             browser.WebMessageReceived += (_, message) =>
             {
                 if (IsLocalPage(message.Source)) articleSpeech.Receive(browser, message.WebMessageAsJson);
@@ -190,6 +191,37 @@ internal sealed class TypeWordsWindow : Form
             Program.ShowError(error.Message);
             Close();
         }
+    }
+
+    private void BindPracticeShortcut(CoreWebView2 browser)
+    {
+        bool inPractice = false;
+        bool pressed = false;
+        browser.SourceChanged += (_, _) =>
+        {
+            inPractice = IsLocalPage(browser.Source) &&
+                new Uri(browser.Source).AbsolutePath.StartsWith("/practice-articles/", StringComparison.Ordinal);
+            pressed = false;
+        };
+        webView.LostFocus += (_, _) => pressed = false;
+        webView.KeyUp += (_, e) =>
+        {
+            if (e.KeyCode is Keys.OemSemicolon or Keys.ControlKey) pressed = false;
+        };
+        webView.KeyDown += (_, e) =>
+        {
+            if (!inPractice || e.KeyData != (Keys.Control | Keys.OemSemicolon)) return;
+            // 宿主接管后不再派发同一次网页按键，长按只转发一次。
+            e.Handled = true;
+            if (pressed) return;
+            pressed = true;
+            // 等 WebView2 结束同步按键回调后再与页面通信。
+            BeginInvoke(() =>
+            {
+                if (inPractice && !IsDisposed && !webView.IsDisposed)
+                    browser.PostWebMessageAsString("typewords:ctrl-semicolon");
+            });
+        };
     }
 
     private static bool IsLocalPage(string url) =>

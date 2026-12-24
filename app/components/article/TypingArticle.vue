@@ -78,7 +78,6 @@ const { t: $t } = useI18n()
 
 let typeArticleRef = $ref<HTMLDivElement>()
 let mobileInputRef = $ref<HTMLInputElement>()
-let articleWrapperRef = $ref<HTMLInputElement>(null)
 let sectionIndex = $ref(0)
 let sentenceIndex = $ref(0)
 let wordIndex = $ref(0)
@@ -105,11 +104,6 @@ let hoverIndex = $ref({
   sentenceIndex: -1,
   wordIndex: -1,
 })
-let cursor = $ref({
-  top: 0,
-  left: 0,
-})
-
 const activeSentence = $computed(() => props.article.sections[sectionIndex]?.[sentenceIndex])
 const sentenceCount = $computed(() => props.article.sections.reduce((count, section) => count + section.length, 0))
 
@@ -126,6 +120,8 @@ const isMob = isMobile()
 const studyMode = $computed(() => settingStore.articleStudyMode)
 const displaySection = $computed(() => studyMode ? studySection : sectionIndex)
 const displaySentence = $computed(() => studyMode ? studySentence : sentenceIndex)
+const displayedSentence = $computed(() => props.article.sections[displaySection]?.[displaySentence])
+const panelSentence = $computed(() => displayedSentence ?? props.article.sections.at(-1)?.at(-1))
 const learningSentence = $computed(() => toLearningSentence(store.sbook, props.article, displaySection, displaySentence))
 const currentLearningSkip = $computed(() => !studyMode && learningSentence && Boolean(learning.sentenceRecord(learningSentence)?.skippedAt))
 const sentenceNumber = $computed(() =>
@@ -141,14 +137,15 @@ let shuffle = $ref<number[]>([])
 const positions = $computed(() => props.article.sections.flatMap((list, section) =>
   list.map((_, sentence) => ({ section, sentence }))))
 const practiceNumber = $computed(() =>
-  focusedDictation && shuffle.length ? shuffle.indexOf(sentenceNumber - 1) + 1 : sentenceNumber)
+  isEnd ? sentenceCount : focusedDictation && shuffle.length ? shuffle.indexOf(sentenceNumber - 1) + 1 : sentenceNumber)
 const router = useRouter()
 watch(() => settingStore.articleShowAnswer, () => { peek = undefined })
 watch(() => panel, value => {
   emit('pauseChange', Boolean(value))
   emit('stopAudio')
   closeWordLookup()
-  if (!value) void nextTick(focusPractice)
+  if (value) studyRef?.pauseForOverview()
+  else void nextTick(focusPractice)
 })
 watch(() => focusedDictation, value => {
   if (!value) {
@@ -212,6 +209,18 @@ async function toggleFullscreen() {
     Toast.warning('当前窗口无法切换全屏')
   }
 }
+async function chooseLesson(event: Event) {
+  const index = Number((event.target as HTMLSelectElement).value)
+  const offset = index - store.sbook.lastLearnIndex
+  if (!offset || !store.sbook.articles[index]) return
+  clearTimeout(saveTimer)
+  emit('stopAudio')
+  if (!isEnd) suspended.set(lessonKey, currentCache())
+  emit('switchLesson', offset)
+  await nextTick()
+  focusPractice()
+}
+
 function togglePreview() {
   if (sentenceReady) restartSentence()
   else peek = !answerRevealed
@@ -219,9 +228,24 @@ function togglePreview() {
 function previousQuestion() {
   if (previousSentence) selectSentence(previousSentence.section, previousSentence.sentence)
 }
+function usesEditorKeyboard(target: EventTarget | null) {
+  // 点击答题区后焦点会转到隐藏的打字输入框，练习快捷键仍需生效。
+  return target instanceof Element && target.closest(
+    '[data-native-keyboard],textarea,select,dialog,[contenteditable=true],input:not(.mobile-input, #typing-listener)'
+  )
+}
+function onDesktopShortcut(event: Event) {
+  if ((event as MessageEvent).data !== 'typewords:ctrl-semicolon') return
+  if (!focusedDictation || panel || modePickerOpen || directoryOpen || usesEditorKeyboard(document.activeElement)) return
+  togglePreview()
+}
+function desktopKeyboard() {
+  return (window as Window & { chrome?: { webview?: EventTarget } }).chrome?.webview
+}
 function practiceShortcut(event: KeyboardEvent) {
-  if (!focusedDictation || modePickerOpen || directoryOpen || event.isComposing || event.metaKey) return
-  const key = (event.ctrlKey ? 'Ctrl+' : '') + (event.altKey ? 'Alt+' : '') + (event.shiftKey ? 'Shift+' : '') + event.code
+  if ((isEnd && !panel) || modePickerOpen || directoryOpen || event.isComposing || event.metaKey) return
+  const code = event.key === ';' || event.key === '；' || event.keyCode === 186 ? 'Semicolon' : event.code
+  const key = (event.ctrlKey ? 'Ctrl+' : '') + (event.altKey ? 'Alt+' : '') + (event.shiftKey ? 'Shift+' : '') + code
   if (panel) {
     if (key === 'Escape' || (key === 'Ctrl+KeyP' && panel === 'pause') || (key === 'Ctrl+Comma' && panel === 'settings')) {
       event.stopImmediatePropagation()
@@ -232,9 +256,9 @@ function practiceShortcut(event: KeyboardEvent) {
     }
     return
   }
-  if (event.target instanceof Element && event.target.closest('textarea,select,dialog,[contenteditable=true],input:not(.mobile-input)')) return
+  if (usesEditorKeyboard(event.target)) return
   if (key === 'Escape' && (document.fullscreenElement || document.querySelector('.word-lookup-popover'))) return
-  if (!event.ctrlKey && !event.altKey && !event.shiftKey && key !== 'Escape') return
+  if (!event.ctrlKey && !event.altKey && !event.shiftKey && key !== 'Escape' && key !== 'F2') return
   const handlers: Record<string, () => void> = {
     'Ctrl+Comma': () => { panel = 'settings' },
     'Ctrl+KeyP': () => { panel = 'pause' },
@@ -252,9 +276,12 @@ function practiceShortcut(event: KeyboardEvent) {
     'Ctrl+Shift+KeyB': () => { footerHidden = !footerHidden },
     'Ctrl+Shift+KeyX': () => { simple = !simple },
     'Ctrl+Semicolon': togglePreview,
+    F2: togglePreview,
     'Ctrl+Enter': () => { panel = 'reset' },
     Escape: () => { if (simple) simple = false; else panel = 'exit' },
   }
+  if (!focusedDictation && ['Ctrl+Semicolon', 'F2'].includes(key)) return
+  if (studyMode && ['Ctrl+Enter', 'Alt+Quote'].includes(key)) return
   const action = handlers[key]
   if (!action) return
   event.preventDefault()
@@ -267,7 +294,7 @@ const elapsedTime = $computed(() => {
     .map(value => String(value).padStart(2, '0')).join(':')
 })
 const previousSentence = $computed(() => {
-  if (!focusedDictation) return
+  if (studyMode) return positions[sentenceNumber - 2]
   if (shuffle.length) {
     for (let i = practiceNumber - 2; i >= 0; i--) {
       const pos = positions[shuffle[i]]
@@ -307,7 +334,7 @@ function cancelCorrection() {
   rejectedSlots = []
 }
 const dictationIndexes = $computed(() => activeSentence?.words.flatMap((word, i) => isSkipped(word) ? [] : [i]) ?? [])
-const dictationWordsTyped = $computed(() => focusedDictation && activeSentence
+const dictationWordsTyped = $computed(() => activeSentence
   ? practiceWordIndexes.filter(index => {
     const word = activeSentence.words[index]
     return Boolean(word.input.length)
@@ -371,21 +398,6 @@ watch([() => sectionIndex, () => sentenceIndex, () => wordIndex, () => progressi
   }
 })
 
-watch([() => sectionIndex, () => sentenceIndex, () => wordIndex, () => stringIndex], ([a, b, c]) => {
-  checkCursorPosition(a, b, c)
-})
-
-watch(() => confirmationReady, () => checkTranslateLocation().then(() => checkCursorPosition()))
-watch(() => !!feedback, () => {
-  void checkTranslateLocation().then(() => checkCursorPosition())
-})
-
-// watch(() => props.article.id, init, {immediate: true})
-
-watch([() => settingStore.translate, () => focusedDictation, () => keyboardOpen, () => progressive], () => {
-  checkTranslateLocation().then(() => checkCursorPosition())
-})
-
 watch(() => typingMode, (mode, previous) => {
   hideSentence()
   if (isEnd || studyMode) return
@@ -406,8 +418,10 @@ watch(() => studyMode, (mode, previous) => {
   emit('stopAudio')
   closeWordLookup()
   if (mode && !previous) resetStudyPosition()
+  if (!mode && previous && (studySection !== sectionIndex || studySentence !== sentenceIndex)) {
+    jump(studySection, studySentence, 0)
+  }
   if (!mode) {
-    void checkTranslateLocation().then(() => checkCursorPosition())
     if (sentenceIsSkipped()) void nextSentence(false)
     else if (typingMode === 'listening') playCurrentSentence()
   }
@@ -424,6 +438,7 @@ watch(() => keyboardOpen, open => {
 })
 
 watch([() => directoryOpen, () => modePickerOpen], ([directory, picker], [wasDirectory]) => {
+  if (picker) studyRef?.pauseForOverview()
   if (directory || picker) return
   _nextTick(() => {
     if (wasDirectory && currentLearningSkip) void nextSentence(false)
@@ -484,88 +499,9 @@ async function init() {
     window.scrollTo({ top: 0 })
   }
   resetStudyPosition()
-  if (cached && cached !== d) void savePracticeData()
+  if (cached !== d && (cached || d)) void savePracticeData()
   if (!studyMode) _nextTick(startCurrentSentence)
-  checkTranslateLocation().then(() => checkCursorPosition())
   focusMobileInput()
-}
-
-function checkCursorPosition(a = sectionIndex, b = sentenceIndex, c = wordIndex) {
-  // console.log('checkCursorPosition')
-  _nextTick(() => {
-    if (focusedDictation) return
-    // 选中目标元素
-    const currentWord = document.querySelector(
-      `.section:nth-of-type(${a + 1}) .sentence:nth-of-type(${b + 1}) .word:nth-of-type(${c + 1})`
-    )
-    if (currentWord) {
-      // 在 currentWord 内找 .word-end
-      const end = currentWord.querySelector('.word-end') ?? currentWord
-      if (end) {
-        // 获取 articleWrapper 的位置
-        const articleRect = articleWrapperRef?.getBoundingClientRect()
-        if (!articleRect || !end.getClientRects().length) return
-        const endRect = end.getBoundingClientRect()
-        const dock = keyboardOpen ? document.getElementById('article-practice-keyboard-dock') : null
-        const visibleBottom = dock?.getBoundingClientRect().top ?? window.innerHeight
-        // 判断元素是否在视口内
-        const isInViewport = endRect.top >= 0 && endRect.bottom <= visibleBottom
-        if (isInViewport) {
-          // 如果在视口内且位置大于屏幕的0.7高度，就滚动屏幕的1/3
-          if (!dock && endRect.y > window.innerHeight * 0.7) {
-            window.scrollTo({
-              top: document.documentElement.scrollTop + window.innerHeight * 0.3,
-              behavior: 'smooth',
-            })
-          }
-        } else {
-          // 如果不在视口内，滚动到屏幕中间
-          window.scrollTo({
-            top: document.documentElement.scrollTop + endRect.top - visibleBottom / 2,
-            behavior: 'smooth',
-          })
-        }
-        // 计算相对位置
-        cursor = {
-          top: endRect.top - articleRect.top,
-          left: endRect.left - articleRect.left,
-        }
-      }
-    }
-  })
-}
-
-function checkTranslateLocation() {
-  // console.log('checkTranslateLocation')
-  return new Promise<void>(resolve => {
-    if (isMob || studyMode || progressive || focusedDictation || !settingStore.translate) {
-      resolve()
-      return
-    }
-    _nextTick(() => {
-      let articleRect = articleWrapperRef?.getBoundingClientRect()
-      if (!articleRect) return resolve()
-      props.article.sections.map((v, i) => {
-        v.map((w, j) => {
-          let location = i + '-' + j
-          let wordClassName = `.word${location}`
-          let word = document.querySelector(wordClassName)
-          let translateClassName = `.translate${location}`
-          let translate: HTMLDivElement = document.querySelector(translateClassName)
-          if (!word || !translate) return
-          let wordRect = word.getBoundingClientRect()
-
-          translate.style.opacity = '1'
-          translate.style.top = wordRect.top - articleRect.top + 24 + 'px'
-          // @ts-ignore
-          translate.firstChild.style.width = wordRect.left - articleRect.left + 'px'
-          // console.log(word, wordRect.left - articleRect.left)
-          // console.log('word-wordRect', wordRect)
-        })
-      })
-      resolve()
-    }, 300)
-  })
 }
 
 function focusMobileInput() {
@@ -689,7 +625,7 @@ function sentenceIsSkipped(i = sectionIndex, j = sentenceIndex) {
 
 function playCurrentSentence(handle = false) {
   if (!activeSentence || studyMode || (!handle && (typingMode === 'translation' || (focusedDictation && !settingStore.articleAutoListen)))) return
-  emit('play', { sentence: activeSentence, handle, repeats: focusedDictation ? settingStore.articleRepeats : 1, dictation: typingMode !== 'follow' })
+  emit('play', { sentence: activeSentence, handle, repeats: settingStore.articleRepeats, dictation: typingMode !== 'follow' })
 }
 
 let isTyping = false
@@ -737,7 +673,6 @@ async function nextSentence(completed = sentenceReady) {
     } while (sentenceIsSkipped() || (sentenceReady && settingStore.articleAutoAdvanceSentence))
 
     playCurrentSentence()
-    void checkTranslateLocation().then(() => checkCursorPosition())
   } finally {
     lock = false
     focusMobileInput()
@@ -831,7 +766,7 @@ function confirmWithEnter(e: KeyboardEvent) {
     return true
   }
   if (studyMode || modePickerOpen || directoryOpen || isEnd || !activeSentence || e.key !== 'Enter' || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return false
-  if (!confirmationReady && !focusedDictation && !progressive && !keyboardOpen) return false
+  if (!confirmationReady && !focusedDictation) return false
   e.preventDefault()
   if (!e.repeat) focusedDictation ? submitDraft() : confirmSentence()
   return true
@@ -933,13 +868,14 @@ function play() {
 }
 
 function playWords() {
-  const words = activeSentence?.words
+  const words = displayedSentence?.words
     .filter(word => word.type !== PracticeArticleWordType.Symbol)
     .map(word => word.word) ?? []
   if (words.length) emit('playWords', words)
 }
 
 function selectMode(mode: ArticlePracticeMode) {
+  if (isEnd) jump(0, 0, 0)
   if (mode === 'listening-review' || mode === 'speaking' || mode === 'reading') {
     settingStore.articleStudyMode = mode
     mobileInputRef?.blur()
@@ -963,7 +899,6 @@ function restartSentence() {
   positionAtInputWord()
   playCurrentSentence()
   save()
-  void checkTranslateLocation().then(() => checkCursorPosition())
   focusPractice()
 }
 
@@ -981,7 +916,6 @@ function selectSentence(i: number, j: number) {
   jump(i, j, 0)
   playCurrentSentence()
   save()
-  void checkTranslateLocation().then(() => checkCursorPosition())
   void nextTick(focusPractice)
 }
 
@@ -1003,19 +937,6 @@ function playLessonWord(word: string) {
 function toggleKeyboard() {
   settingStore.articlePracticeKeyboard = !settingStore.articlePracticeKeyboard
   void nextTick(focusPractice)
-}
-
-function playArticleTitleAudio() {
-  emit('playArticleTextAudio', { text: props.article?.title ?? '' })
-}
-
-function playArticleQuestionAudio() {
-  if (!props.article?.question?.text) return
-  emit('playArticleTextAudio', {
-    text: props.article.question.text,
-    start: props.article.question.start,
-    end: props.article.question.end,
-  })
 }
 
 function playArticleQuoteAudio() {
@@ -1096,7 +1017,6 @@ function del() {
     if (endWord) wordIndex = currentSentence.words.length - 1
     let currentWord: ArticleWord = currentSentence.words[wordIndex]
     if (endString) {
-      checkTranslateLocation()
       if (currentWord.nextSpace) {
         isSpace = true
         stringIndex = currentWord.word.length
@@ -1105,7 +1025,6 @@ function del() {
       }
     }
     input = currentWord.input = currentWord.input.slice(0, stringIndex)
-    checkCursorPosition()
     focusMobileInput()
   }
 }
@@ -1198,7 +1117,6 @@ function applyPracticeCache(cache: PracticeArticleCache) {
   restorePosition(cache.practiceData)
   _nextTick(() => {
     if (!studyMode) startCurrentSentence()
-    checkTranslateLocation().then(() => checkCursorPosition())
     focusMobileInput()
   })
 }
@@ -1307,6 +1225,7 @@ function onContextMenu(e: MouseEvent, sentence: Sentence, i, j, w) {
 
 onMounted(() => {
   window.addEventListener('keydown', practiceShortcut, true)
+  desktopKeyboard()?.addEventListener('message', onDesktopShortcut)
   emitter.on(EventKey.resetWord, () => {
     wrong = input = ''
   })
@@ -1319,6 +1238,7 @@ onMounted(() => {
 onUnmounted(() => {
   clearTimeout(saveTimer)
   window.removeEventListener('keydown', practiceShortcut, true)
+  desktopKeyboard()?.removeEventListener('message', onDesktopShortcut)
   cancelCorrection()
   emitter.off(EventKey.resetWord)
   emitter.off(EventKey.onTyping, onTyping)
@@ -1361,7 +1281,7 @@ const currentPractice = inject('currentPractice', [])
 </script>
 
 <template>
-  <div class="typing-article" :class="{ 'focused-dictation': focusedDictation, 'compact-practice': focusedDictation }" ref="typeArticleRef" tabindex="-1" @click="focusMobileInput">
+  <div class="typing-article compact-practice" ref="typeArticleRef" tabindex="-1" @click="focusMobileInput">
     <input
       v-if="isMob && !studyMode && !modePickerOpen && !keyboardOpen"
       ref="mobileInputRef"
@@ -1374,24 +1294,28 @@ const currentPractice = inject('currentPractice', [])
       @beforeinput="handleMobileBeforeInput"
       @input="handleMobileInput"
     />
-    <ArticlePracticeDialog v-if="panel && activeSentence" :panel="panel" :sentence="activeSentence"
+    <ArticlePracticeDialog v-if="panel && panelSentence" :panel="panel" :sentence="panelSentence"
       :glossary="article.newWords ?? []" :source="learningSentence" :current="wordIndex" :shuffled="!!shuffle.length" :pronunciations="pronunciations"
       :first="store.sbook.lastLearnIndex <= 0" :last="store.sbook.lastLearnIndex >= store.sbook.length - 1"
       @close="panel = undefined" @reset="resetLesson" @leave="leaveLesson" @play="play" @word="playLessonWord" />
-    <header v-if="focusedDictation" class="lesson-header" @keydown.enter.stop @keydown.space.stop @mousedown.prevent>
+    <header class="lesson-header" @keydown.enter.stop @keydown.space.stop @mousedown.prevent>
       <div v-show="!simple" class="lesson-bar">
         <button aria-label="退出练习" title="退出练习" class="lesson-back" @click.stop="panel = 'exit'">
           <IconFluentArrowExit20Regular />
         </button>
         <span class="sentence-progress">
-          {{ $t('article_lesson_number', { number: store.sbook.lastLearnIndex + 1 }, 'Lesson {number}') }}
+          {{ $t('article_lesson_number', { number: article.lessonNumber ?? store.sbook.lastLearnIndex + 1 }, 'Lesson {number}') }}
           <span>{{ practiceNumber }} / {{ sentenceCount }}</span>
         </span>
         <button aria-label="设置" title="设置 (Ctrl + ,)" aria-haspopup="dialog" @click.stop="panel = 'settings'">
           <IconFluentSettings20Regular />
         </button>
-        <button aria-label="看答案模式" title="看答案模式" :aria-pressed="settingStore.articleShowAnswer" @click.stop="peek = undefined; settingStore.articleShowAnswer = !settingStore.articleShowAnswer">
+        <button v-if="focusedDictation" aria-label="看答案模式" title="看答案模式" :aria-pressed="settingStore.articleShowAnswer" @click.stop="peek = undefined; settingStore.articleShowAnswer = !settingStore.articleShowAnswer">
           <IconFluentBookOpen20Regular />
+        </button>
+        <button v-if="!focusedDictation && !isEnd" :aria-label="$t('toggle_translation')" :title="$t('toggle_translation')" :aria-pressed="settingStore.translate" @click.stop="settingStore.translate = !settingStore.translate">
+          <IconPhTranslate v-if="settingStore.translate" />
+          <IconFluentTranslateOff16Regular v-else />
         </button>
         <button :aria-label="$t('article_learning_content')" :title="$t('article_learning_content')" aria-haspopup="dialog" @click.stop="openLearningContent">
           <IconFluentBook20Regular />
@@ -1400,9 +1324,9 @@ const currentPractice = inject('currentPractice', [])
         <button class="mode-switch" :aria-label="[$t('article_practice_mode'), modeLabel].join(' · ')" :title="modeLabel + ' · 切换练习模式'" aria-haspopup="dialog" :aria-expanded="modePickerOpen" @click.stop="modePickerOpen = true">
           <IconFluentGames20Regular /><span>{{ modeLabel }}</span>
         </button>
-        <button :aria-label="shuffle.length ? '恢复顺序练习' : '切换到乱序练习'" :title="shuffle.length ? '恢复顺序练习' : '切换到乱序练习'" :aria-pressed="!!shuffle.length" :disabled="sentenceCount < 2" @click.stop="panel = 'shuffle'"><IconFluentArrowShuffle20Regular /></button>
+        <button v-if="focusedDictation" :aria-label="shuffle.length ? '恢复顺序练习' : '切换到乱序练习'" :title="shuffle.length ? '恢复顺序练习' : '切换到乱序练习'" :aria-pressed="!!shuffle.length" :disabled="sentenceCount < 2" @click.stop="panel = 'shuffle'"><IconFluentArrowShuffle20Regular /></button>
         <button aria-label="暂停练习" title="暂停练习 (Ctrl + P)" @click.stop="panel = 'pause'"><IconFluentPause20Regular /></button>
-        <button aria-label="重置当前课程进度" title="重置当前课程进度" @click.stop="panel = 'reset'"><IconFluentArrowReset20Regular /></button>
+        <button v-if="!studyMode" aria-label="重置当前课程进度" title="重置当前课程进度" @click.stop="panel = 'reset'"><IconFluentArrowReset20Regular /></button>
         <button aria-label="简易模式" title="简易模式" @click.stop="simple = true"><IconFluentSquareHint20Regular /></button>
         <button aria-label="报告错误" title="报告错误（保存到本地笔记）" @click.stop="panel = 'report'"><IconFluentErrorCircle20Regular /></button>
         <button aria-label="全屏模式" title="切换全屏" @click.stop="toggleFullscreen"><IconFluentFullScreenMaximize20Regular /></button>
@@ -1412,87 +1336,34 @@ const currentPractice = inject('currentPractice', [])
       <div v-show="!simple" class="lesson-meta">
         <div class="lesson-stats">
           <IconFluentClock20Regular /> <time>{{ elapsedTime }}</time>
-          <span class="dictation-word-count" aria-live="polite" v-if="practiceWordIndexes.length">
+          <span class="dictation-word-count" aria-live="polite" v-if="!studyMode && practiceWordIndexes.length">
             {{ $t('article_dictation_words_typed', { done: dictationWordsTyped, total: practiceWordIndexes.length }) }}
           </span>
         </div>
+        <select class="lesson-select" aria-label="切换课文" :title="article.title" :value="store.sbook.lastLearnIndex" @mousedown.stop @change="chooseLesson" @click.stop @keydown.stop>
+          <option v-for="(lesson, index) in store.sbook.articles" :key="lesson.id" :value="index">
+            {{ lesson.lessonNumber ?? index + 1 }}. {{ lesson.title }}
+          </option>
+        </select>
         <button class="play-words" title="逐词播放" @click.stop="playWords"><IconFluentSpeakerEdit20Regular />{{ $t('article_play_words') }}</button>
-        <select v-model.number="settingStore.articleSoundSpeed" :aria-label="$t('article_speed')" title="播放速度" @mousedown.stop @change="focusPractice" @click.stop @keydown.stop>
+        <select v-if="article.ukAudio" v-model="settingStore.soundType" aria-label="课文和单词发音" title="课文和单词发音" @mousedown.stop @change="focusPractice" @click.stop @keydown.stop>
+          <option value="us">美音</option>
+          <option value="uk">英音</option>
+        </select>
+        <select v-if="studyMode !== 'listening-review'" v-model.number="settingStore.articleSoundSpeed" :aria-label="$t('article_speed')" title="播放速度" @mousedown.stop @change="focusPractice" @click.stop @keydown.stop>
           <option v-for="rate in [0.5, 0.75, 1, 1.25, 1.5, 2]" :key="rate" :value="rate">{{ rate }}×</option>
         </select>
-        <select v-model.number="settingStore.articleRepeats" aria-label="播放次数" title="整句播放次数" @mousedown.stop @change="focusPractice" @click.stop @keydown.stop>
+        <select v-if="studyMode !== 'listening-review'" v-model.number="settingStore.articleRepeats" aria-label="播放次数" title="整句播放次数" @mousedown.stop @change="focusPractice" @click.stop @keydown.stop>
           <option v-for="n in 5" :key="n" :value="n">{{ n }} 次</option>
         </select>
-        <button :aria-label="$t('article_keyboard')" :title="$t('article_keyboard')" :aria-pressed="keyboardOpen" @click.stop="toggleKeyboard">
+        <button v-if="!studyMode" :aria-label="$t('article_keyboard')" :title="$t('article_keyboard')" :aria-pressed="keyboardOpen" @click.stop="toggleKeyboard">
           <IconFluentKeyboardLayoutFloat20Regular />
         </button>
-        <button :aria-label="$t('article_restart_sentence')" :title="$t('article_restart_sentence')" @click.stop="restartSentence">
+        <button v-if="!studyMode && !isEnd" :aria-label="$t('article_restart_sentence')" :title="$t('article_restart_sentence')" @click.stop="restartSentence">
           <IconFluentReplay20Regular />
         </button>
       </div>
     </header>
-    <header v-else class="md:pt-10 pb-6">
-      <div v-if="!focusedDictation && studyMode !== 'listening-review'" class="text-center">
-        <span class="text-3xl">{{ store.sbook.lastLearnIndex + 1 }}. </span>
-        <span class="inline-flex items-center gap-1">
-          <ClickableEnglishText
-            class="text-3xl"
-            :text="props.article?.title ?? ''"
-            word=""
-            :dictation="false"
-            :high-light="false"
-          />
-          <VolumeIcon :simple="true" :title="$t('play')" :cb="playArticleTitleAudio" />
-        </span>
-        <span class="ml-6 text-2xl" v-if="settingStore.translate">{{ props.article?.titleTranslate }}</span>
-      </div>
-
-      <div class="mt-2 text-2xl" v-if="!focusedDictation && studyMode !== 'listening-review' && props.article?.question?.text">
-        <div class="inline-flex items-center gap-1 flex-wrap">
-          <span>Question:</span>
-          <ClickableEnglishText :text="props.article?.question?.text" word="" :dictation="false" :high-light="false" />
-          <VolumeIcon :simple="true" :title="$t('play')" :cb="playArticleQuestionAudio" />
-        </div>
-        <div class="text-xl color-translate-second" v-if="settingStore.translate">
-          问题: {{ props.article?.question?.translate }}
-        </div>
-      </div>
-      <div v-if="sentenceCount" class="practice-tools" @keydown.enter.stop @keydown.space.stop>
-        <span v-if="!studyMode && !isEnd" class="sentence-progress">
-          {{ $t('article_lesson_position', { current: sentenceNumber, total: sentenceCount }, 'Sentence {current} / {total}') }}
-        </span>
-        <button
-          type="button"
-          :aria-label="`${$t('article_practice_mode', 'Practice mode')} · ${modeLabel}`"
-          aria-haspopup="dialog"
-          :aria-expanded="modePickerOpen"
-          @click.stop="modePickerOpen = true"
-        >
-          {{ modeLabel }} <span aria-hidden="true">▾</span>
-        </button>
-        <button type="button" aria-haspopup="dialog" :aria-expanded="directoryOpen" @click.stop="openLearningContent">
-          {{ $t('article_learning_content', 'Learning content') }}
-        </button>
-        <button v-if="!studyMode && !isEnd" type="button" :aria-pressed="keyboardOpen" @pointerdown.prevent @click.stop="toggleKeyboard">
-          {{ $t('article_keyboard', 'Practice keyboard') }}
-        </button>
-      </div>
-      <div v-if="!studyMode && activeSentence && !isEnd" class="practice-tools sentence-tools" @keydown.enter.stop @keydown.space.stop>
-        <button type="button" @pointerdown.prevent @click.stop="play">{{ $t('play_sentence') }}</button>
-        <button type="button" @pointerdown.prevent @click.stop="playWords">
-          {{ $t('article_play_words', 'Play word by word') }}
-        </button>
-        <button type="button" @pointerdown.prevent @click.stop="restartSentence">
-          {{ $t('article_restart_sentence', 'Retry sentence') }}
-        </button>
-      </div>
-      <SentenceLearningActions
-        v-if="!focusedDictation && learningSentence && (studyMode || !isEnd)"
-        :sentence="learningSentence"
-        @skipped="!studyMode && nextSentence(false)"
-      />
-    </header>
-
     <ArticleModePicker v-model="modePickerOpen" :mode="practiceMode" @select="selectMode" />
 
     <ArticleSentenceDirectory
@@ -1510,7 +1381,7 @@ const currentPractice = inject('currentPractice', [])
     />
 
     <div id="lesson-keys"></div>
-    <Teleport v-if="keyboardOpen" defer :to="focusedDictation ? '#lesson-keys' : '#article-practice-keyboard-dock'">
+    <Teleport v-if="keyboardOpen" defer to="#lesson-keys">
       <ArticlePracticeKeyboard
         :ready="confirmationReady"
         :draft="focusedDictation"
@@ -1542,12 +1413,7 @@ const currentPractice = inject('currentPractice', [])
       v-if="!studyMode"
       id="article-content"
       class="article-content"
-      :class="[
-        settingStore.translate && !focusedDictation && !progressive && !isMob && 'tall',
-        focusedDictation && 'dictation',
-        progressive && 'progressive-practice',
-      ]"
-      ref="articleWrapperRef"
+      :class="focusedDictation ? 'dictation' : 'guided-practice'"
     >
       <template v-if="focusedDictation && activeSentence">
         <p class="dictation-prompt">
@@ -1582,10 +1448,10 @@ const currentPractice = inject('currentPractice', [])
         </div>
       </article>
       <article v-else>
-        <div class="section" v-for="(section, indexI) in props.article.sections" v-show="(!focusedDictation && !progressive) || indexI === sectionIndex">
+        <div class="section" v-for="(section, indexI) in props.article.sections" v-show="isEnd || indexI === sectionIndex">
           <span
             v-for="(sentence, indexJ) in section"
-            v-show="(!focusedDictation && !progressive) || indexJ === sentenceIndex"
+            v-show="isEnd || indexJ === sentenceIndex"
             class="sentence"
             :aria-current="!isEnd && indexI === sectionIndex && indexJ === sentenceIndex ? 'step' : undefined"
           >
@@ -1607,7 +1473,8 @@ const currentPractice = inject('currentPractice', [])
                           stringIndex >= word.word.length
                         ? 'wrote'
                         : '',
-                indexW === 0 && `word${indexI}-${indexJ}`,
+                !confirmationReady && !isSpace && !isEnd && isCurrent(indexI, indexJ, indexW) && 'current-word',
+                wrong && 'typing-error',
               ]"
             >
               <span
@@ -1643,25 +1510,17 @@ const currentPractice = inject('currentPractice', [])
               <span v-else-if="feedback.dictionaryPos">{{ feedback.dictionaryPos }}</span>
             </span>
             <span
-              v-if="!wordStage && !focusedDictation && settingStore.translate && sentence.translate && (isMob || progressive)"
+              v-if="!wordStage && !focusedDictation && settingStore.translate && sentence.translate"
               class="sentence-translate-mobile"
             >
               {{ sentence.translate }}
             </span>
             <span v-if="confirmationReady && indexI === sectionIndex && indexJ === sentenceIndex" class="sentence-confirmation">
               <span v-if="sentenceReady" role="status">{{ $t('article_sentence_ready', 'Sentence complete') }}</span>
-              <button v-if="!keyboardOpen" type="button" @pointerdown.prevent @click.stop="confirmSentence">
-                {{
-                  stepWordReady ? wordStepLabel : sentenceNumber < sentenceCount
-                    ? $t('article_next_sentence', 'Next sentence')
-                    : $t('article_finish_practice', 'Finish practice')
-                }}
-              </button>
-              <span v-if="!isMob && !keyboardOpen" aria-hidden="true"><kbd>Enter</kbd> / <kbd>Space</kbd></span>
             </span>
           </span>
         </div>
-        <div class="text-right italic mt-4" v-if="!progressive && !focusedDictation && props.article?.quote?.text">
+        <div class="text-right italic mt-4" v-if="isEnd && article.quote?.text">
           <div class="inline-flex items-center gap-1 justify-end flex-wrap">
             <ClickableEnglishText
               class="text-2xl"
@@ -1680,29 +1539,6 @@ const currentPractice = inject('currentPractice', [])
           </div>
         </div>
       </article>
-      <div class="translate" v-if="settingStore.translate && !focusedDictation && !progressive && !isMob">
-        <template v-for="(v, indexI) in props.article.sections">
-          <div
-            class="row"
-            :class="[
-              `translate${indexI + '-' + indexJ}`,
-              sectionIndex > indexI ? 'wrote' : sectionIndex >= indexI && sentenceIndex > indexJ ? 'wrote' : '',
-            ]"
-            v-for="(item, indexJ) in v"
-          >
-            <span class="space"></span>
-            <Transition name="fade">
-              <span class="text" v-if="item.translate">{{ item.translate }}</span>
-            </Transition>
-          </div>
-        </template>
-      </div>
-      <div
-        v-if="!isEnd && !focusedDictation && !confirmationReady"
-        class="cursor"
-        :class="{ 'typing-error': wrong !== '' }"
-        :style="{ top: cursor.top + 'px', left: cursor.left + 'px' }"
-      ></div>
     </div>
 
     <ArticleSentenceAnswer
@@ -1712,7 +1548,7 @@ const currentPractice = inject('currentPractice', [])
       :pronunciations="pronunciations"
       @lookup="lookupStudyWord"
     />
-    <footer v-if="focusedDictation" v-show="!simple" class="lesson-footer" :class="{ folded: footerHidden }" @keydown.enter.stop @keydown.space.stop>
+    <footer v-if="!isEnd" v-show="!simple" class="lesson-footer" :class="{ folded: footerHidden }" @keydown.enter.stop @keydown.space.stop>
       <button class="step-back" :disabled="!previousSentence" :aria-label="$t('article_previous_sentence')" :title="$t('article_previous_sentence')" @pointerdown.prevent @click.stop="previousSentence && selectSentence(previousSentence.section, previousSentence.sentence)">
         <IconFluentChevronLeft20Filled />
       </button>
@@ -1720,13 +1556,16 @@ const currentPractice = inject('currentPractice', [])
         <button @pointerdown.prevent @click.stop="play"><kbd>Ctrl + '</kbd>{{ $t('play_sentence') }}</button>
         <SentenceLearningActions v-if="learningSentence" @resume="focusPractice" ref="actions" :sentence="learningSentence" @skipped="nextSentence(false)" />
         <button aria-label="生词" @pointerdown.prevent @click.stop="panel = 'vocabulary'"><kbd>Alt + N</kbd>生词</button>
-        <button :aria-pressed="answerRevealed && !sentenceReady" @pointerdown.prevent @click.stop="togglePreview"><kbd>Ctrl + ;</kbd>{{ sentenceReady ? '重答' : answerRevealed ? '隐藏答案' : '显示答案' }}</button>
-        <button v-if="!keyboardOpen" class="check-draft" @pointerdown.prevent @click.stop="submitDraft">
+        <button v-if="focusedDictation" :aria-pressed="answerRevealed && !sentenceReady" aria-keyshortcuts="Control+; F2" title="Ctrl + ; 或 F2" @pointerdown.prevent @click.stop="togglePreview"><kbd>Ctrl + ; / F2</kbd>{{ sentenceReady ? '重答' : answerRevealed ? '隐藏答案' : '显示答案' }}</button>
+        <button v-if="!focusedDictation && !studyMode && confirmationReady && !keyboardOpen" class="check-draft" @pointerdown.prevent @click.stop="confirmSentence">
+          <kbd>Enter</kbd>{{ stepWordReady ? wordStepLabel : practiceNumber === sentenceCount ? $t('article_finish_practice') : $t('article_next_sentence') }}
+        </button>
+        <button v-if="focusedDictation && !keyboardOpen" class="check-draft" @pointerdown.prevent @click.stop="submitDraft">
           <kbd>Enter</kbd>
           {{ sentenceReady ? (practiceNumber === sentenceCount ? $t('article_finish_practice') : $t('article_next_sentence')) : $t('article_submit_sentence') }}
         </button>
       </div>
-      <button class="step-forward" :aria-label="$t('article_next_sentence')" :title="$t('article_next_sentence')" @pointerdown.prevent @click.stop="nextSentence()">
+      <button class="step-forward" :disabled="!!studyMode && practiceNumber === sentenceCount" :aria-label="$t('article_next_sentence')" :title="$t('article_next_sentence')" @pointerdown.prevent @click.stop="nextSentence()">
         <IconFluentChevronLeft20Filled />
       </button>
       <button class="fold-commands" :aria-label="footerHidden ? '展开快捷键' : '收起快捷键'" @pointerdown.prevent @click.stop="footerHidden = !footerHidden"><IconFluentChevronDown20Regular /></button>
@@ -1770,37 +1609,6 @@ const currentPractice = inject('currentPractice', [])
 </template>
 
 <style scoped lang="scss">
-.cursor.typing-error {
-  animation: none;
-  border-left: 0.12rem solid #dc2626;
-}
-
-.practice-tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.65rem;
-  font: 0.85rem/1.4 system-ui, sans-serif;
-
-  button {
-    min-height: 2.05rem;
-    padding: 0.28rem 0.6rem;
-    border: 1px solid var(--color-item-border);
-    border-radius: 0.35rem;
-    @apply bg-second;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  button[aria-pressed='true'],
-  button[aria-expanded='true'] {
-    border-color: var(--color-select-bg);
-    color: var(--color-select-bg);
-  }
-}
-
 .sentence-progress {
   padding-inline: 0.3rem;
   color: var(--color-font-2);
@@ -1841,11 +1649,23 @@ const currentPractice = inject('currentPractice', [])
   }
 }
 
-.progressive-practice {
-  max-width: 48rem;
-  margin-inline: auto;
-  padding-block: clamp(1.25rem, 6vh, 4rem);
+.typing-article .guided-practice {
+  margin: auto;
+  width: min(100%, 68rem);
+  box-sizing: border-box;
+  padding: clamp(1.25rem, 6vh, 4rem) var(--edge);
   text-align: center;
+  color: var(--color-font-2);
+
+  .current-word :deep(.word-wrap .word-end) {
+    box-shadow: inset 2px 0 var(--accent);
+    color: var(--color-article);
+  }
+  .current-word.typing-error :deep(.word-wrap .word-end) {
+    box-shadow: inset 2px 0 #dc2626;
+  }
+
+  article { font-family: system-ui, sans-serif; }
 
   .sentence {
     font-size: clamp(1.65rem, 4.5vw, 2.75rem);
@@ -1887,7 +1707,7 @@ const currentPractice = inject('currentPractice', [])
   white-space: normal;
 }
 
-.progressive-practice .word-feedback {
+.guided-practice .word-feedback {
   justify-content: center;
 }
 
@@ -1895,8 +1715,7 @@ const currentPractice = inject('currentPractice', [])
   color: grey;
 }
 
-$translate-lh: 3.2;
-$article-lh: 2.4;
+
 
 .typing-article {
   color: var(--color-article);
@@ -1916,7 +1735,7 @@ $article-lh: 2.4;
     position: relative;
   }
 
-  &.focused-dictation:focus { outline: none; }
+  &:focus { outline: none; }
   .draft-slots {
     display: flex;
     flex-wrap: wrap;
@@ -1981,11 +1800,6 @@ $article-lh: 2.4;
     }
   }
 
-  .tall {
-    article {
-      line-height: $article-lh;
-    }
-  }
 
   article {
     word-break: keep-all;
@@ -2029,33 +1843,6 @@ $article-lh: 2.4;
     }
   }
 
-  .translate {
-    pointer-events: none;
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 100%;
-    width: 100%;
-    font-size: 1.2rem;
-    line-height: $translate-lh;
-    letter-spacing: 0.2rem;
-    font-family: var(--zh-article-family);
-    font-weight: bold;
-    color: #818181;
-
-    .row {
-      position: absolute;
-      left: 0;
-      width: 100%;
-      opacity: 0;
-      transition: all 0.3s;
-
-      .space {
-        transition: all 0.3s;
-        display: inline-block;
-      }
-    }
-  }
 }
 
 .sentence-translate-mobile {
@@ -2090,6 +1877,7 @@ $article-lh: 2.4;
   font: 1rem/1.5 system-ui, sans-serif;
   box-sizing: border-box;
 
+  &:has(.reading-full) { height: 100dvh; }
   .lesson-header { padding: 0; }
   .lesson-header, .lesson-footer {
     button, select, a {
@@ -2162,6 +1950,7 @@ $article-lh: 2.4;
     font-variant-numeric: tabular-nums;
     svg { width: 1.08rem; height: 1.08rem; }
     flex-wrap: wrap;
+    .lesson-select { max-width: clamp(7rem, 20vw, 20rem); text-overflow: ellipsis; }
     .play-words { margin-left: auto; }
     .lesson-stats { display: flex; align-items: center; gap: 0.45rem; }
     time { font-weight: 550; }
@@ -2277,6 +2066,7 @@ $article-lh: 2.4;
       .sentence-progress { padding-inline: 0.3rem; border: 0; white-space: nowrap; }
       button { padding: 0.32rem; }
     }
+    .lesson-meta .lesson-select { max-width: 7rem; }
     .lesson-meta { font-size: 0.78rem; padding: 0.45rem 0.6rem; }
     .lesson-meta .dictation-word-count { font-size: inherit; margin-left: 0.35rem; }
     .lesson-footer { width: 100%; font-size: 0.82rem; }

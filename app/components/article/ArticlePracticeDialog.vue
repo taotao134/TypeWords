@@ -40,7 +40,7 @@ const titles = {
 const shortcuts = [
   ['设置', 'Ctrl + ,'], ['暂停 / 继续', 'Ctrl + P'], ['播放整句', "Ctrl + '"], ['逐词播放', "Ctrl + Shift + '"],
   ['播放当前词', "Alt + '"], ['上一句 / 下一句', 'Shift + ← / →'], ['切换单词', '← / →'], ['提交 / 下一题', 'Enter'],
-  ['显示答案 / 重答', 'Ctrl + ;'], ['免练此句', 'Ctrl + M'], ['生词', 'Alt + N'], ['写笔记', 'Ctrl + J'],
+  ['显示答案 / 重答', 'Ctrl + ; / F2'], ['免练此句', 'Ctrl + M'], ['生词', 'Alt + N'], ['写笔记', 'Ctrl + J'],
   ['学习内容', 'Ctrl + Shift + 1'], ['句子树', 'Ctrl + Shift + 2'], ['切换模式', 'Ctrl + G'],
   ['收起快捷键', 'Ctrl + Shift + B'], ['简易模式', 'Ctrl + Shift + X'], ['关闭 / 退出', 'Esc'],
 ]

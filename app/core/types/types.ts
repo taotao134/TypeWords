@@ -67,6 +67,7 @@ export interface ArticleSentencePlayback {
 
 export interface Article {
   id?: number | string
+  lessonNumber?: number
   title: string
   titleTranslate: string
   text: string
@@ -76,6 +77,7 @@ export interface Article {
   audioSrc: string
   audioFileId: string
   lrcPosition?: number[][]
+  ukAudio?: { audioSrc: string; lrcPosition: number[][] }
   nameList?: string[]
   questions?: {
     stem: string

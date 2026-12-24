@@ -47,11 +47,11 @@ watch(stage, value => {
   rate.value = value === 'slow' ? 0.75 : settings.articleSoundSpeed
 })
 
-watch(index, async () => {
+watch([index, readView], async () => {
   if (props.mode !== 'reading' || readView.value !== 'all') return
   await nextTick()
   studyArea.value?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
-})
+}, { immediate: true })
 
 function playSentence() {
   if (!current.value) return
@@ -61,7 +61,7 @@ function playSentence() {
     handle: true,
     dictation: true,
     rate: focused ? rate.value : undefined,
-    repeats: focused ? repeats.value : undefined,
+    repeats: focused ? repeats.value : settings.articleRepeats,
   })
 }
 
@@ -118,7 +118,6 @@ defineExpose({ move, play, pauseForOverview: () => recorder.value?.pauseForOverv
       <button type="button" :aria-pressed="readView === 'sentence'" @click="readView = 'sentence'">
         {{ $t('article_read_sentence', 'One sentence') }}
       </button>
-      <button type="button" @click="play">{{ $t('play_sentence', 'Play sentence') }}</button>
     </div>
 
     <div
@@ -159,26 +158,24 @@ defineExpose({ move, play, pauseForOverview: () => recorder.value?.pauseForOverv
       @stop-reference="emit('stop')"
     />
 
-    <nav
-      class="study-controls control-group navigation"
-      :aria-label="$t('article_sentence_progress', 'Sentence progress')"
-      @keydown.stop
-    >
-      <button type="button" :disabled="index <= 0" @click="move(-1)">
-        {{ $t('article_previous_sentence', 'Previous sentence') }}
-      </button>
-      <span>{{ index + 1 }} / {{ entries.length }}</span>
-      <button type="button" :disabled="index < 0 || index >= entries.length - 1" @click="move(1)">
-        {{ $t('article_next_sentence', 'Next sentence') }}
-      </button>
-    </nav>
   </section>
 </template>
 
 <style scoped lang="scss">
 .article-study {
+  margin: auto;
+  width: min(100%, 68rem);
+  padding: 1.5rem var(--edge);
+  box-sizing: border-box;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
+}
+
+.article-study:has(.reading-full) {
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-block: 0.75rem;
 }
 
 .study-controls,
@@ -209,7 +206,9 @@ select {
   cursor: pointer;
 
   &[aria-pressed='true'] {
-    border-color: var(--color-select-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
   }
 
   &:disabled {
@@ -221,8 +220,6 @@ select {
 .study-text,
 .listen-prompt {
   padding: clamp(1rem, 4vw, 2.3rem);
-  border: 1px solid var(--color-item-border);
-  border-radius: 0.65rem;
   text-align: center;
 }
 
@@ -233,13 +230,21 @@ select {
 }
 
 .reading-full {
+  box-sizing: border-box;
+  min-height: 0;
+  max-height: 58dvh;
+  padding-block: 0.25rem;
+  overscroll-behavior: contain;
+  overflow-y: auto;
   text-align: start;
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
 
   .paragraph + .paragraph {
     margin-top: 1rem;
   }
   .reading-sentence[aria-current] {
-    border-inline-start: 2px solid var(--color-select-bg);
+    border-inline-start: 2px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
   }
   .reading-sentence {
     padding: 0.2rem 0.65rem;
@@ -252,5 +257,9 @@ select {
   font:
     0.95rem/1.5 system-ui,
     sans-serif;
+}
+.listen-prompt {
+  font-size: clamp(1.4rem, 2.25vw, 2.25rem);
+  color: var(--color-article);
 }
 </style>
