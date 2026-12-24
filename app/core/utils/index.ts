@@ -31,6 +31,7 @@ import { Toast } from '@/base'
 import { get } from 'idb-keyval'
 import { nanoid } from 'nanoid'
 import { saveHashSnapshot } from '../composables/useDataSyncPersistence'
+import { refreshArticleShelf } from './articleShelf'
 import { withAppBaseURL } from './base-url'
 
 dayjs.extend(duration)
@@ -105,6 +106,7 @@ export async function checkAndUpgradeSaveDict(val: any) {
         checkRiskKey(defaultState, state)
         defaultState.article.bookList = defaultState.article.bookList.map(v => normalizeStoredDict(v))
         defaultState.word.bookList = defaultState.word.bookList.map(v => normalizeStoredDict(v))
+        await refreshArticleShelf(defaultState.article).catch(error => console.warn('保留原书架，教材目录刷新失败', error))
         return defaultState
       } else {
         // 版本不匹配时，尽量保留数据而不是直接返回默认状态
@@ -118,6 +120,7 @@ export async function checkAndUpgradeSaveDict(val: any) {
           if (state.article && state.article.bookList && Array.isArray(state.article.bookList)) {
             defaultState.article.bookList = state.article.bookList.map((v: any) => normalizeStoredDict(v))
           }
+          await refreshArticleShelf(defaultState.article).catch(error => console.warn('保留原书架，教材目录刷新失败', error))
           return defaultState
         } catch (upgradeError) {
           let currentHash2 = '词典数据升级失败-自动备份'
@@ -368,11 +371,12 @@ export async function _getDictDataByUrl(val: DictResource, type: DictType = Dict
   if (type === DictType.article) {
     dictResourceUrl = ENV.RESOURCE_URL + `/dicts/${val.language}/article/${val.url}`
   }
-  let s = await fetch(resourceWrap(dictResourceUrl, val.version)).then(r => r.json())
+  const options = type === DictType.article ? { cache: 'no-store' as const } : undefined
+  const s = await fetch(resourceWrap(dictResourceUrl, val.version), options).then(r => r.json())
   if (s) {
     //单词词典有两种类型，用article来判断
     if (type === DictType.article) {
-      return getDefaultDict({ ...val, articles: s })
+      return getDefaultDict({ ...val, articles: s, length: s.length })
     } else {
       return getDefaultDict({ ...val, words: s })
     }

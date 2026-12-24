@@ -4,6 +4,7 @@ import { resolve } from 'pathe'
 import Icons from 'unplugin-icons/vite'
 import Components from 'unplugin-vue-components/vite'
 import IconsResolver from 'unplugin-icons/resolver'
+import { readFileSync } from 'node:fs'
 import { execSync } from 'child_process'
 import { defineNuxtConfig } from 'nuxt/config'
 
@@ -15,6 +16,17 @@ try {
 } catch (e) {
   latestCommitHash = 'unknown'
   latestCommitTime = 'unknown'
+}
+
+// 在生成前核对完整书单与推荐书单，避免目录篇数和离线课文脱节。
+for (const list of ['article', 'recommend_article']) {
+  const books = JSON.parse(readFileSync(resolve('public/list', list + '.json'), 'utf8'))
+  for (const book of books) {
+    const lessons = JSON.parse(readFileSync(resolve('public/dicts', book.language, 'article', book.url), 'utf8'))
+    if (!Array.isArray(lessons) || lessons.length !== book.length) {
+      throw new Error(`${list}.json 中《${book.name}》的篇数与 ${book.url} 不一致`)
+    }
+  }
 }
 
 const siteOrigin = (process.env.ORIGIN || 'https://typewords.cc').replace(/\/$/, '')

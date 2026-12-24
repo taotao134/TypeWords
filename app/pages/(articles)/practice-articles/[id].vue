@@ -16,6 +16,7 @@ import useTheme from '@/core/hooks/theme.ts'
 import ArticleAudio from '@/components/article/ArticleAudio.vue'
 import EditSingleArticleModal from '@/components/article/EditSingleArticleModal.vue'
 import TypingArticle from '@/components/article/TypingArticle.vue'
+import { currentArticleBookId } from '@/core/utils/articleShelf'
 import { useBaseStore } from '@/core/stores/base.ts'
 import { usePracticeStore } from '@/core/stores/practice.ts'
 import { useRuntimeStore } from '@/core/stores/runtime.ts'
@@ -136,11 +137,11 @@ const route = useRoute()
 async function init() {
   // console.log('load好了开始加载')
   let dict = getDefaultDict()
-  let dictId = route.params.id
+  const dictId = currentArticleBookId(String(route.params.id))
   if (dictId) {
     //先在自己的词典列表里面找，如果没有再在资源列表里面找
     dict = store.article.bookList.find(v => v.id == dictId)
-    let r = await fetch(resourceWrap(DICT_LIST.ARTICLE.ALL))
+    let r = await fetch(resourceWrap(DICT_LIST.ARTICLE.ALL), { cache: 'no-store' })
     let book_list = await r.json()
     if (!dict) dict = book_list.find(v => String(v.id) === dictId) as Dict
     if (dict && dict.id) {

@@ -1,48 +1,79 @@
 [
     {
         "id": 553,
+        "lessonNumber": 1,
         "title": "Excuse me!",
-        "titleTranslate": "对不起！",
-        "text": "Excuse me! \n\nYes? \n\nIs this your handbag? \n\nPardon? \n\nIs this your handbag? \n\nYes, it is. \n\nThank you very much.",
-        "textTranslate": "对不起 \n\n什么事？ \n\n这是您的手提包吗？ \n\n对不起，请再说一遍。 \n\n这是您的手提包吗？ \n\n是的，是我的。 \n\n非常感谢！",
+        "titleTranslate": "打扰一下！",
+        "text": "Excuse me!\n\nYes?\n\nIs this your handbag?\n\nPardon?\n\nIs this your handbag?\n\nYes, it is.\n\nThank you very much.",
+        "textTranslate": "打扰一下！\n\n什么事？\n\n这是您的手提包吗？\n\n请再说一遍好吗？\n\n这是您的手提包吗？\n\n是的，是我的。\n\n非常感谢！",
         "audioSrc": "\/sound\/article\/nce1\/001&002－Excuse_Me.mp3",
         "lrcPosition": [
             [
-                15,
-                16.55
+                15.02,
+                16.34
             ],
             [
-                16.66,
-                18.26
+                16.55,
+                17.77
             ],
             [
-                18.26,
-                21.44
+                18.15,
+                20.76
             ],
             [
-                21.44,
-                23.17
+                21.33,
+                22.49
             ],
             [
-                18.26,
-                21.44
+                23.07,
+                26.15
             ],
             [
-                26.73,
-                29.49
+                26.65,
+                28.78
             ],
             [
-                29.49,
-                31.95
+                29.41,
+                31.62
             ]
         ],
-        "question": null,
-        "nameList": null,
-        "quote": null,
-        "userId": null
+        "ukAudio": {
+            "audioSrc": "\/sound\/article\/nce1-sample\/uk\/001.mp3",
+            "lrcPosition": [
+                [
+                    15.17,
+                    16.21
+                ],
+                [
+                    16.75,
+                    17.85
+                ],
+                [
+                    18.26,
+                    20.48
+                ],
+                [
+                    21.39,
+                    22.19
+                ],
+                [
+                    23.02,
+                    25.52
+                ],
+                [
+                    26.21,
+                    28.38
+                ],
+                [
+                    30.23,
+                    32.89
+                ]
+            ]
+        }
     },
     {
         "id": 554,
+        "lessonNumber": 3,
         "title": "Sorry, sir.",
         "titleTranslate": "对不起，先生",
         "text": "My coat and my umbrella please.\n\nHere is my ticket.\n\nThank you, sir.\n\nNumber five.\n\nHere's your umbrella and your coat.\n\nThis is not my umbrella.\n\nSorry sir.\n\nIs this your umbrella?\n\nNo, it isn't\n\nIs this it?\n\nYes, it is.\n\nThank you very much.",
@@ -105,111 +136,183 @@
     },
     {
         "id": 555,
-        "title": "Nice to meet you",
-        "titleTranslate": "很高兴见到你。",
-        "text": "MR. BLAKE:Good morning.\n\nSTUDENTS:Good morning, Mr. Blake.\n\nMR. BLAKE:This is Miss Sophie Dupont.\n\nSophie is a new student.\n\nShe is French.\n\nMR. BLAKE:Sophie, this is Hans.\n\nHe is German.\n\nHANS:Nice to meet you.\n\nMR. BLAKE:And this is Naoko.\n\nShe's Japanese.\n\nNAOKO:Nice to meet you.\n\nMR. BLAKE:And this is Chang-woo.\n\nHe's Korean.\n\nCHANG-WOO:Nice to meet you.\n\nMR. BLAKE:And this is Luming.\n\nHe is Chinese.\n\nLUMNG:Nice to meet you.\n\nMR. BLAKE:And this is Xiaohui.\n\nShe's Chinese, too.\n\nXIAOHUI:Nice to meet you.",
-        "textTranslate": "布莱克先生：早上好。 \n\n学 生：早上好，布莱克先生。 \n\n布莱克先生：这位是索菲娅.杜邦小姐。 \n\n索菲娅是个新学生。 \n\n她是法国人。 \n\n布莱克先生：索菲娅，这位是汉斯。 \n\n他是德国人。 \n\n汉 斯：很高兴见到你。 \n\n布莱克先生：这位是直子。 \n\n她是日本人。 \n\n直 子：很高兴见到你。 \n\n布莱克先生：这位是昌宇。 \n\n他是韩国人。 \n\n昌 宇：很高兴见到你。 \n\n布莱克先生：这位是鲁明。 \n\n他是中国人。 \n\n鲁 明：很高兴见到你。 \n\n布莱克先生：这位是晓惠。 \n\n她也是中国人。 \n\n晓 惠：很高兴见到你。",
+        "lessonNumber": 5,
+        "title": "Nice to meet you.",
+        "titleTranslate": "很高兴认识你。",
+        "text": "Good morning.\n\nGood morning, Mr. Blake.\n\nThis is Miss Sophie Dupont.\n\nSophie is a new student.\n\nShe is French.\n\nSophie, this is Hans.\n\nHe is German.\n\nNice to meet you.\n\nAnd this is Naoko.\n\nShe's Japanese.\n\nNice to meet you.\n\nAnd this is Chang-woo.\n\nHe's Korean.\n\nNice to meet you.\n\nAnd this is Luming.\n\nHe's Chinese.\n\nNice to meet you.\n\nAnd this is Xiaohui.\n\nShe's Chinese, too.\n\nNice to meet you.",
+        "textTranslate": "早上好。\n\n早上好，布莱克先生。\n\n这位是索菲娅·杜邦小姐。\n\n索菲娅是个新学生。\n\n她是法国人。\n\n索菲娅，这位是汉斯。\n\n他是德国人。\n\n很高兴认识你。\n\n这位是直子。\n\n她是日本人。\n\n很高兴认识你。\n\n这位是昌宇。\n\n他是韩国人。\n\n很高兴认识你。\n\n这位是鲁明。\n\n他是中国人。\n\n很高兴认识你。\n\n这位是晓惠。\n\n她也是中国人。\n\n很高兴认识你。",
         "audioSrc": "\/sound\/article\/nce1\/005&006-Nice-to-Meet-You.mp3",
         "lrcPosition": [
             [
-                14.21,
-                15.32
+                14.1,
+                15.36
             ],
             [
-                16.07,
-                19.72
+                15.94,
+                18.75
             ],
             [
-                19.72,
-                23.61
+                19.62,
+                22.99
             ],
             [
-                23.61,
-                26.55
+                23.52,
+                26.26
             ],
             [
-                26.55,
-                28.99
+                26.47,
+                28.41
             ],
             [
-                28.99,
-                32.31
+                28.91,
+                32.19
             ],
             [
-                32.54,
-                34.56
+                32.46,
+                34.18
             ],
             [
-                34.56,
-                36.26
+                34.47,
+                36.4
             ],
             [
-                36.26,
-                39.78
+                37.23,
+                39.66
             ],
             [
-                39.99,
-                42.25
+                39.91,
+                41.96
             ],
             [
-                42.25,
-                44.21
+                42.15,
+                44.08
             ],
             [
-                44.81,
-                47.49
+                44.71,
+                47.17
             ],
             [
-                47.49,
-                48.86
+                47.38,
+                48.96
             ],
             [
-                48.86,
-                51.04
+                49.09,
+                51.09
             ],
             [
-                51.34,
-                54.29
+                51.55,
+                53.96
             ],
             [
-                54.14,
-                56.2
+                54.07,
+                55.88
             ],
             [
-                56.2,
-                57.74
+                56.11,
+                57.78
             ],
             [
-                57.74,
-                61.25
+                58.45,
+                61.35
             ],
             [
-                61.25,
-                63.72
+                61.61,
+                63.8
             ],
             [
-                63.72,
-                65.92
+                64.11,
+                65.79
             ]
         ],
-        "question": null,
-        "nameList": [
-            "MR. BLAKE",
-            "STUDENTS",
-            "Sophie Dupont",
-            "Sophie",
-            "Hans",
-            "Naoko",
-            "Chang-woo",
-            "Luming",
-            "Xiaohui",
-            "LUMNG"
-        ],
-        "quote": null,
-        "userId": null
+        "ukAudio": {
+            "audioSrc": "\/sound\/article\/nce1-sample\/uk\/005.mp3",
+            "lrcPosition": [
+                [
+                    18.55,
+                    19.65
+                ],
+                [
+                    20.11,
+                    22.36
+                ],
+                [
+                    23.45,
+                    26.32
+                ],
+                [
+                    27.06,
+                    29.69
+                ],
+                [
+                    30.45,
+                    32.27
+                ],
+                [
+                    34.15,
+                    37.11
+                ],
+                [
+                    37.71,
+                    39.49
+                ],
+                [
+                    41.11,
+                    43.02
+                ],
+                [
+                    44.76,
+                    47.17
+                ],
+                [
+                    47.95,
+                    50.09
+                ],
+                [
+                    50.97,
+                    53.44
+                ],
+                [
+                    54.56,
+                    57.72
+                ],
+                [
+                    58.47,
+                    60.38
+                ],
+                [
+                    61.66,
+                    63.84
+                ],
+                [
+                    66.05,
+                    68.87
+                ],
+                [
+                    69.88,
+                    71.79
+                ],
+                [
+                    73.08,
+                    75.33
+                ],
+                [
+                    76.41,
+                    79.15
+                ],
+                [
+                    79.91,
+                    81.72
+                ],
+                [
+                    82.94,
+                    85.01
+                ]
+            ]
+        }
     },
     {
         "id": 556,
+        "lessonNumber": 7,
         "title": "Are you a teacher?",
         "titleTranslate": "你是教师吗?",
         "text": "ROBERT:I am a new student. My name's Robert.\n\nSOPHIE:Nice to meet you. My name's Sophie.\n\nROBERT:Are you French?\n\nSOPHIE:Yes, I am.\n\nSOPHIE:Are you French too?\n\nROBERT:No, I am not.\n\nSOPHIE:What nationality are you?\n\nROBERT:I'm Italian.\n\nROBERT:Are you a teacher?\n\nSOPHIE:No, I'm not.\n\nROBERT:What's your job?\n\nSOPHIE:I'm a keyboard operator.\n\nSOPHIE:What's your job?\n\nROBERT:I'm an engineer.",
@@ -283,6 +386,7 @@
     },
     {
         "id": 557,
+        "lessonNumber": 9,
         "title": "How are you today?",
         "titleTranslate": "今天好吗？",
         "text": "STEVEN:Hello, HELEN.\n\nHELEN:Hi, Steven.\n\nSTEVEN:How are you today?\n\nHELEN:I'm very well, thank you. And you?\n\nSTEVEN:I'm fine, thanks.\n\nSTEVEN:How is Tony?\n\nHELEN:He's fine, thanks. How's Emma?\n\nSTEVEN:She's very well, too, Helen.\n\nSTEVEN:Goodbye, Helen.Nice to see you.\n\nHELEN:Nice to see you, too, Steven. Goodbye.",
@@ -339,5 +443,957 @@
         ],
         "quote": null,
         "userId": null
+    },
+    {
+        "id": 558,
+        "lessonNumber": 11,
+        "title": "Is this your shirt?",
+        "titleTranslate": "这是你的衬衫吗？",
+        "text": "Whose shirt is that?\n\nIs this your shirt, Dave?\n\nNo, sir.\n\nIt's not my shirt.\n\nThis is my shirt.\n\nMy shirt's blue.\n\nIs this shirt Tim's?\n\nPerhaps it is, sir.\n\nTim's shirt's white.\n\nTim!\n\nYes, sir?\n\nIs this your shirt?\n\nYes, sir.\n\nHere you are.\n\nCatch!\n\nThank you, sir.",
+        "textTranslate": "那是谁的衬衫？\n\n戴夫，这是你的衬衫吗？\n\n不，先生。\n\n这不是我的衬衫。\n\n这是我的衬衫。\n\n我的衬衫是蓝色的。\n\n这件衬衫是蒂姆的吗？\n\n也许是的，先生。\n\n蒂姆的衬衫是白色的。\n\n蒂姆！\n\n什么事，先生？\n\n这是你的衬衫吗？\n\n是的，先生。\n\n给你。\n\n接着！\n\n谢谢您，先生。",
+        "audioSrc": "\/sound\/article\/nce1\/us\/011.mp3",
+        "lrcPosition": [
+            [
+                17.08,
+                19.11
+            ],
+            [
+                19.96,
+                22.34
+            ],
+            [
+                23.09,
+                24.39
+            ],
+            [
+                24.45,
+                26.6
+            ],
+            [
+                27.79,
+                29.95
+            ],
+            [
+                30.32,
+                32.26
+            ],
+            [
+                33.19,
+                35.64
+            ],
+            [
+                36.41,
+                38.63
+            ],
+            [
+                39.41,
+                41.59
+            ],
+            [
+                42.12,
+                42.99
+            ],
+            [
+                43.63,
+                44.71
+            ],
+            [
+                45.23,
+                47.15
+            ],
+            [
+                47.25,
+                48.42
+            ],
+            [
+                48.71,
+                50.11
+            ],
+            [
+                50.32,
+                51.3
+            ],
+            [
+                51.42,
+                52.98
+            ]
+        ],
+        "ukAudio": {
+            "audioSrc": "\/sound\/article\/nce1\/uk\/011.mp3",
+            "lrcPosition": [
+                [
+                    18.92,
+                    20.76
+                ],
+                [
+                    22.32,
+                    24.85
+                ],
+                [
+                    26.77,
+                    27.87
+                ],
+                [
+                    28.59,
+                    30.56
+                ],
+                [
+                    32.36,
+                    34.52
+                ],
+                [
+                    35.64,
+                    37.88
+                ],
+                [
+                    40.33,
+                    42.66
+                ],
+                [
+                    44.63,
+                    46.51
+                ],
+                [
+                    47.53,
+                    49.81
+                ],
+                [
+                    51.87,
+                    52.61
+                ],
+                [
+                    53.47,
+                    54.35
+                ],
+                [
+                    55.53,
+                    57.4
+                ],
+                [
+                    58.55,
+                    59.59
+                ],
+                [
+                    61.27,
+                    62.3
+                ],
+                [
+                    62.84,
+                    63.73
+                ],
+                [
+                    64.85,
+                    66.22
+                ]
+            ]
+        }
+    },
+    {
+        "id": 559,
+        "lessonNumber": 13,
+        "title": "A new dress",
+        "titleTranslate": "一件新连衣裙",
+        "text": "What colour's your new dress?\n\nIt's green.\n\nCome upstairs and see it.\n\nThank you.\n\nLook!\n\nHere it is!\n\nThat's a nice dress.\n\nIt's very smart.\n\nMy hat's new, too.\n\nWhat colour is it?\n\nIt's the same colour.\n\nIt's green, too.\n\nThat is a lovely hat!",
+        "textTranslate": "你的新连衣裙是什么颜色的？\n\n是绿色的。\n\n到楼上来看看吧。\n\n谢谢。\n\n瞧！\n\n就是这件！\n\n这件连衣裙真好看。\n\n它很时髦。\n\n我的帽子也是新的。\n\n它是什么颜色的？\n\n颜色一样。\n\n也是绿色的。\n\n真是一顶可爱的帽子！",
+        "audioSrc": "\/sound\/article\/nce1\/us\/013.mp3",
+        "lrcPosition": [
+            [
+                16.59,
+                19.77
+            ],
+            [
+                20.33,
+                21.88
+            ],
+            [
+                22.41,
+                25.17
+            ],
+            [
+                25.61,
+                26.76
+            ],
+            [
+                27.39,
+                28.32
+            ],
+            [
+                28.51,
+                30.06
+            ],
+            [
+                30.69,
+                33.21
+            ],
+            [
+                33.39,
+                35.44
+            ],
+            [
+                36.07,
+                38.5
+            ],
+            [
+                39.14,
+                41.08
+            ],
+            [
+                41.69,
+                43.92
+            ],
+            [
+                44.06,
+                46.28
+            ],
+            [
+                47.0,
+                50.26
+            ]
+        ],
+        "ukAudio": {
+            "audioSrc": "\/sound\/article\/nce1\/uk\/013.mp3",
+            "lrcPosition": [
+                [
+                    19.12,
+                    22.82
+                ],
+                [
+                    23.84,
+                    25.09
+                ],
+                [
+                    25.98,
+                    28.4
+                ],
+                [
+                    29.51,
+                    30.53
+                ],
+                [
+                    32.17,
+                    33.02
+                ],
+                [
+                    33.47,
+                    34.76
+                ],
+                [
+                    36.1,
+                    38.68
+                ],
+                [
+                    38.83,
+                    40.97
+                ],
+                [
+                    42.42,
+                    44.71
+                ],
+                [
+                    46.1,
+                    47.97
+                ],
+                [
+                    49.68,
+                    51.53
+                ],
+                [
+                    52.25,
+                    54.25
+                ],
+                [
+                    56.36,
+                    59.96
+                ]
+            ]
+        }
+    },
+    {
+        "id": 560,
+        "lessonNumber": 15,
+        "title": "Your passports, please.",
+        "titleTranslate": "请出示你们的护照",
+        "text": "Are you Swedish?\n\nNo, we are not.\n\nWe are Danish.\n\nAre your friends Danish, too?\n\nNo, they aren't.\n\nThey are Norwegian.\n\nYour passports, please.\n\nHere they are.\n\nAre these your cases?\n\nNo, they aren't.\n\nOur cases are brown.\n\nHere they are.\n\nAre you tourists?\n\nYes, we are.\n\nAre your friends tourists too?\n\nYes, they are.\n\nThat's fine.\n\nThank you very much.",
+        "textTranslate": "你们是瑞典人吗？\n\n不，我们不是。\n\n我们是丹麦人。\n\n你们的朋友也是丹麦人吗？\n\n不，他们不是。\n\n他们是挪威人。\n\n请出示你们的护照。\n\n给您。\n\n这些是你们的箱子吗？\n\n不，不是。\n\n我们的箱子是棕色的。\n\n在这儿呢。\n\n你们是来旅游的吗？\n\n是的，我们是。\n\n你们的朋友也是来旅游的吗？\n\n是的，他们也是。\n\n好了。\n\n非常感谢。",
+        "audioSrc": "\/sound\/article\/nce1\/us\/015.mp3",
+        "lrcPosition": [
+            [
+                18.73,
+                20.65
+            ],
+            [
+                21.26,
+                23.81
+            ],
+            [
+                23.87,
+                25.71
+            ],
+            [
+                26.53,
+                29.56
+            ],
+            [
+                30.07,
+                32.68
+            ],
+            [
+                33.66,
+                36.03
+            ],
+            [
+                37.35,
+                39.75
+            ],
+            [
+                40.48,
+                42.1
+            ],
+            [
+                43.01,
+                45.31
+            ],
+            [
+                45.92,
+                47.88
+            ],
+            [
+                48.79,
+                51.48
+            ],
+            [
+                52.9,
+                54.47
+            ],
+            [
+                55.98,
+                57.96
+            ],
+            [
+                58.73,
+                60.97
+            ],
+            [
+                61.77,
+                64.88
+            ],
+            [
+                65.28,
+                67.32
+            ],
+            [
+                68.55,
+                69.97
+            ],
+            [
+                70.62,
+                72.85
+            ]
+        ],
+        "ukAudio": {
+            "audioSrc": "\/sound\/article\/nce1\/uk\/015.mp3",
+            "lrcPosition": [
+                [
+                    19.96,
+                    21.81
+                ],
+                [
+                    22.87,
+                    25.4
+                ],
+                [
+                    25.75,
+                    27.62
+                ],
+                [
+                    29.51,
+                    32.3
+                ],
+                [
+                    33.35,
+                    36.12
+                ],
+                [
+                    36.67,
+                    38.82
+                ],
+                [
+                    40.51,
+                    42.77
+                ],
+                [
+                    43.84,
+                    45.51
+                ],
+                [
+                    47.3,
+                    49.77
+                ],
+                [
+                    50.65,
+                    53.17
+                ],
+                [
+                    54.32,
+                    57.08
+                ],
+                [
+                    57.77,
+                    59.39
+                ],
+                [
+                    60.72,
+                    62.69
+                ],
+                [
+                    63.37,
+                    65.65
+                ],
+                [
+                    67.28,
+                    70.39
+                ],
+                [
+                    71.11,
+                    73.44
+                ],
+                [
+                    74.65,
+                    76.07
+                ],
+                [
+                    76.7,
+                    78.88
+                ]
+            ]
+        }
+    },
+    {
+        "id": 561,
+        "lessonNumber": 17,
+        "title": "How do you do?",
+        "titleTranslate": "你好！",
+        "text": "Come and meet our employees, Mr. Richards.\n\nThank you, Mr. Jackson.\n\nThis is Nicola Grey, and this is Claire Taylor.\n\nHow do you do?\n\nThose women are very hard-working.\n\nWhat are their jobs?\n\nThey're keyboard operators.\n\nThis is Michael Baker, and this is Jeremy Short.\n\nHow do you do?\n\nThey aren't very busy!\n\nWhat are their jobs?\n\nThey're sales reps.\n\nThey're very lazy.\n\nWho is this young man?\n\nThis is Jim.\n\nHe's our office assistant.",
+        "textTranslate": "理查兹先生，来见见我们的雇员吧。\n\n谢谢您，杰克逊先生。\n\n这位是尼古拉·格雷，这位是克莱尔·泰勒。\n\n你们好！\n\n那些女士工作很勤奋。\n\n她们是做什么工作的？\n\n她们是键盘操作员。\n\n这位是迈克尔·贝克，这位是杰里米·肖特。\n\n你们好！\n\n他们不太忙啊！\n\n他们是做什么工作的？\n\n他们是销售代表。\n\n他们很懒。\n\n这个年轻人是谁？\n\n他是吉姆。\n\n他是我们的办公室助理。",
+        "audioSrc": "\/sound\/article\/nce1\/us\/017.mp3",
+        "lrcPosition": [
+            [
+                19.47,
+                24.05
+            ],
+            [
+                25.06,
+                27.49
+            ],
+            [
+                28.31,
+                34.19
+            ],
+            [
+                35.21,
+                36.88
+            ],
+            [
+                38.31,
+                41.84
+            ],
+            [
+                43.08,
+                45.08
+            ],
+            [
+                46.5,
+                49.51
+            ],
+            [
+                50.75,
+                56.76
+            ],
+            [
+                57.33,
+                59.26
+            ],
+            [
+                60.54,
+                63.03
+            ],
+            [
+                63.72,
+                66.23
+            ],
+            [
+                67.84,
+                69.84
+            ],
+            [
+                70.08,
+                72.31
+            ],
+            [
+                73.16,
+                75.81
+            ],
+            [
+                76.81,
+                78.91
+            ],
+            [
+                79.3,
+                82.1
+            ]
+        ],
+        "ukAudio": {
+            "audioSrc": "\/sound\/article\/nce1\/uk\/017.mp3",
+            "lrcPosition": [
+                [
+                    19.74,
+                    23.4
+                ],
+                [
+                    24.63,
+                    26.53
+                ],
+                [
+                    27.86,
+                    34.22
+                ],
+                [
+                    35.17,
+                    36.28
+                ],
+                [
+                    37.61,
+                    40.76
+                ],
+                [
+                    41.34,
+                    43.19
+                ],
+                [
+                    44.63,
+                    47.17
+                ],
+                [
+                    48.76,
+                    54.41
+                ],
+                [
+                    55.83,
+                    57.03
+                ],
+                [
+                    58.77,
+                    60.8
+                ],
+                [
+                    61.62,
+                    63.53
+                ],
+                [
+                    64.89,
+                    67.1
+                ],
+                [
+                    67.54,
+                    69.63
+                ],
+                [
+                    71.71,
+                    73.71
+                ],
+                [
+                    75.09,
+                    76.72
+                ],
+                [
+                    77.37,
+                    80.09
+                ]
+            ]
+        }
+    },
+    {
+        "id": 562,
+        "lessonNumber": 19,
+        "title": "Tired and thirsty",
+        "titleTranslate": "又累又渴",
+        "text": "What's the matter, children?\n\nWe're tired and thirsty, Mum.\n\nSit down here.\n\nAre you all right now?\n\nNo, we aren't.\n\nLook!\n\nThere's an ice cream man.\n\nTwo ice creams, please.\n\nHere you are, children.\n\nThanks, Mum.\n\nThese ice creams are nice.\n\nAre you all right now?\n\nYes, we are, thank you!",
+        "textTranslate": "孩子们，怎么啦？\n\n妈妈，我们又累又渴。\n\n坐在这儿吧。\n\n你们现在好些了吗？\n\n不，还没有。\n\n瞧！\n\n那儿有个卖冰淇淋的人。\n\n请给我两份冰淇淋。\n\n拿着，孩子们。\n\n谢谢，妈妈。\n\n这些冰淇淋真好吃。\n\n你们现在好了吗？\n\n是的，我们好了，谢谢您！",
+        "audioSrc": "\/sound\/article\/nce1\/us\/019.mp3",
+        "lrcPosition": [
+            [
+                17.85,
+                20.18
+            ],
+            [
+                20.73,
+                24.79
+            ],
+            [
+                25.09,
+                27.03
+            ],
+            [
+                27.71,
+                29.91
+            ],
+            [
+                29.99,
+                32.17
+            ],
+            [
+                32.38,
+                33.44
+            ],
+            [
+                33.48,
+                36.21
+            ],
+            [
+                36.83,
+                39.66
+            ],
+            [
+                40.56,
+                42.82
+            ],
+            [
+                43.52,
+                45.42
+            ],
+            [
+                46.01,
+                49.09
+            ],
+            [
+                49.71,
+                51.99
+            ],
+            [
+                52.7,
+                56.62
+            ]
+        ],
+        "ukAudio": {
+            "audioSrc": "\/sound\/article\/nce1\/uk\/019.mp3",
+            "lrcPosition": [
+                [
+                    19.04,
+                    21.54
+                ],
+                [
+                    22.69,
+                    26.99
+                ],
+                [
+                    27.58,
+                    29.6
+                ],
+                [
+                    31.15,
+                    33.16
+                ],
+                [
+                    33.7,
+                    36.24
+                ],
+                [
+                    37.36,
+                    38.41
+                ],
+                [
+                    39.01,
+                    41.75
+                ],
+                [
+                    43.49,
+                    46.23
+                ],
+                [
+                    48.19,
+                    50.42
+                ],
+                [
+                    51.46,
+                    53.03
+                ],
+                [
+                    54.55,
+                    58.16
+                ],
+                [
+                    59.54,
+                    61.51
+                ],
+                [
+                    62.44,
+                    65.95
+                ]
+            ]
+        }
+    },
+    {
+        "id": 926071,
+        "lessonNumber": 71,
+        "title": "He's awful!",
+        "titleTranslate": "他讨厌透了！",
+        "text": "What's Ron Marston like, Pauline?\n\nHe's awful!\n\nHe telephoned me four times yesterday and three times the day before yesterday.\n\nHe telephoned the office yesterday morning and yesterday afternoon.\n\nMy boss answered the telephone.\n\nWhat did your boss say to him?\n\nHe said, \"Pauline is typing letters.\n\nShe can't speak to you now!\"\n\nThen I arrived home at six o'clock yesterday evening.\n\nHe telephoned again.\n\nBut I didn't answer the phone!\n\nDid he telephone again last night?\n\nYes, he did.\n\nHe telephoned at nine o'clock.\n\nWhat did you say to him?\n\nI said, \"This is Pauline's mother.\n\nPlease don't telephone my daughter again!\"\n\nDid he telephone again?\n\nNo, he didn't!",
+        "textTranslate": "波琳，朗·马斯顿是个怎样的人？\n\n他讨厌透了！\n\n他昨天给我打了四次电话，前天打了三次。\n\n他昨天上午和下午都把电话打到了办公室。\n\n是我老板接的电话。\n\n你老板对他说了什么？\n\n他说：“波琳正在打信。\n\n她现在不能和你说话！”\n\n后来，我昨晚六点回到了家。\n\n他又打来电话。\n\n可我没有接！\n\n他昨晚又打电话了吗？\n\n是的，打了。\n\n他九点钟又打来电话。\n\n你对他说了什么？\n\n我说：“我是波琳的母亲。\n\n请别再给我女儿打电话了！”\n\n他又打来了吗？\n\n没有！",
+        "audioSrc": "\/sound\/article\/nce1-sample\/us\/071.mp3",
+        "lrcPosition": [
+            [
+                19.55,
+                23.23
+            ],
+            [
+                23.99,
+                26.22
+            ],
+            [
+                26.53,
+                35.86
+            ],
+            [
+                37.12,
+                45.02
+            ],
+            [
+                45.45,
+                48.83
+            ],
+            [
+                50.03,
+                52.81
+            ],
+            [
+                53.73,
+                58.3
+            ],
+            [
+                58.38,
+                61.25
+            ],
+            [
+                62.29,
+                68.3
+            ],
+            [
+                68.59,
+                71.22
+            ],
+            [
+                71.5,
+                74.55
+            ],
+            [
+                75.57,
+                79.04
+            ],
+            [
+                79.68,
+                81.83
+            ],
+            [
+                82.1,
+                85.47
+            ],
+            [
+                86.34,
+                88.68
+            ],
+            [
+                89.55,
+                93.7
+            ],
+            [
+                93.73,
+                98.35
+            ],
+            [
+                99.34,
+                101.73
+            ],
+            [
+                101.99,
+                104.85
+            ]
+        ],
+        "ukAudio": {
+            "audioSrc": "\/sound\/article\/nce1-sample\/uk\/071.mp3",
+            "lrcPosition": [
+                [
+                    19.4,
+                    22.76
+                ],
+                [
+                    23.92,
+                    25.31
+                ],
+                [
+                    25.41,
+                    32.54
+                ],
+                [
+                    33.17,
+                    38.83
+                ],
+                [
+                    39.38,
+                    41.92
+                ],
+                [
+                    43.0,
+                    45.23
+                ],
+                [
+                    46.39,
+                    49.94
+                ],
+                [
+                    50.08,
+                    52.31
+                ],
+                [
+                    53.3,
+                    57.0
+                ],
+                [
+                    57.27,
+                    58.92
+                ],
+                [
+                    58.99,
+                    61.65
+                ],
+                [
+                    62.43,
+                    64.96
+                ],
+                [
+                    65.82,
+                    66.96
+                ],
+                [
+                    67.44,
+                    69.94
+                ],
+                [
+                    71.33,
+                    72.96
+                ],
+                [
+                    73.67,
+                    77.18
+                ],
+                [
+                    77.65,
+                    80.39
+                ],
+                [
+                    81.13,
+                    82.82
+                ],
+                [
+                    83.28,
+                    84.95
+                ]
+            ]
+        }
+    },
+    {
+        "id": 926143,
+        "lessonNumber": 143,
+        "title": "A walk through the woods",
+        "titleTranslate": "林中散步",
+        "text": "I live in a very old town which is surrounded by beautiful woods.\n\nIt is a famous beauty spot.\n\nOn Sundays, hundreds of people come from the city to see our town and to walk through the woods.\n\nVisitors have been asked to keep the woods clean and tidy.\n\nLitter baskets have been placed under the trees, but people still throw their rubbish everywhere.\n\nLast Wednesday, I went for a walk in the woods.\n\nWhat I saw made me very sad.\n\nI counted seven old cars and three old refrigerators.\n\nThe litter baskets were empty and the ground was covered with pieces of paper, cigarette ends, old tyres, empty bottles and rusty tins.\n\nAmong the rubbish, I found a sign which said, \"Anyone who leaves litter in these woods will be prosecuted!\"",
+        "textTranslate": "我住在一座很古老的小镇上，四周环绕着美丽的树林。\n\n这里是著名的风景区。\n\n每逢星期天，数百人从城里来参观我们的小镇，在树林里散步。\n\n游客已被要求保持树林干净整洁。\n\n树下已经放了垃圾筐，可人们还是到处乱扔垃圾。\n\n上星期三，我去树林里散步。\n\n我看到的景象让我十分难过。\n\n我数了数，有七辆旧汽车和三台旧冰箱。\n\n垃圾筐空空如也，地上却满是纸片、烟头、旧轮胎、空瓶子和生锈的铁罐。\n\n我在垃圾中发现一块牌子，上面写着：“凡在这片树林里乱扔垃圾者，将被依法起诉！”",
+        "audioSrc": "\/sound\/article\/nce1-sample\/us\/143.mp3",
+        "lrcPosition": [
+            [
+                19.74,
+                26.92
+            ],
+            [
+                27.9,
+                30.78
+            ],
+            [
+                31.97,
+                41.58
+            ],
+            [
+                42.39,
+                48.47
+            ],
+            [
+                49.42,
+                58.14
+            ],
+            [
+                58.88,
+                64.71
+            ],
+            [
+                65.38,
+                69.72
+            ],
+            [
+                70.64,
+                77.35
+            ],
+            [
+                77.84,
+                93.62
+            ],
+            [
+                94.4,
+                107.02
+            ]
+        ],
+        "ukAudio": {
+            "audioSrc": "\/sound\/article\/nce1-sample\/uk\/143.mp3",
+            "lrcPosition": [
+                [
+                    19.16,
+                    24.55
+                ],
+                [
+                    25.22,
+                    27.05
+                ],
+                [
+                    27.84,
+                    34.5
+                ],
+                [
+                    35.32,
+                    39.65
+                ],
+                [
+                    40.28,
+                    46.48
+                ],
+                [
+                    47.31,
+                    50.5
+                ],
+                [
+                    51.19,
+                    54.04
+                ],
+                [
+                    54.7,
+                    59.49
+                ],
+                [
+                    60.13,
+                    71.66
+                ],
+                [
+                    72.56,
+                    80.8
+                ]
+            ]
+        }
     }
 ]

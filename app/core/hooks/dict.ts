@@ -1,5 +1,6 @@
 import type { Article, Dict, TaskWords, Word } from '../types'
 import { DictType, getDefaultDict, getDefaultWord } from '../types'
+import { currentArticleBookId } from '@/core/utils/articleShelf'
 import { useBaseStore } from '../stores/base.ts'
 import { useSettingStore } from '../stores/setting.ts'
 import { _getDictDataByUrl, cloneDeep, isDictIdMatch, resourceWrap, shuffle } from '../utils'
@@ -268,10 +269,10 @@ export function useGetDict() {
   async function loadDict(dict?: Dict) {
     if (!dict) {
       dict = getDefaultDict()
-      let dictId = route.params.id
+      const dictId = currentArticleBookId(String(route.params.id))
       //先在自己的词典列表里面找，如果没有再在资源列表里面找
       dict = store.article.bookList.find(v => isDictIdMatch(v, dictId))
-      let r = await fetch(resourceWrap(DICT_LIST.ARTICLE.ALL))
+      let r = await fetch(resourceWrap(DICT_LIST.ARTICLE.ALL), { cache: 'no-store' })
       let dict_list = await r.json()
       if (!dict) dict = dict_list.flat().find(v => isDictIdMatch(v, dictId)) as Dict
     }
@@ -280,8 +281,8 @@ export function useGetDict() {
         fetching = true
         let r = await _getDictDataByUrl(dict, DictType.article)
         runtimeStore.editDict = r
-      }
-      if (store.article.bookList.find(book => book.id === runtimeStore.editDict.id)) {
+      } else {
+        runtimeStore.editDict = dict
       }
     } else {
       router.push('/articles')

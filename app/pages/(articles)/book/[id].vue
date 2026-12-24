@@ -159,7 +159,7 @@ function handleSubmit() {
   isAdd = false
 }
 
-const { data: book_list } = useFetch(resourceWrap(DICT_LIST.ARTICLE.ALL)).json()
+const { data: book_list } = useFetch(resourceWrap(DICT_LIST.ARTICLE.ALL), { cache: 'no-store' }).json()
 
 function reset() {
   MessageBox.confirm(

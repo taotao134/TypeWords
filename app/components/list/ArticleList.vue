@@ -35,7 +35,8 @@ let localList = $computed(() => {
       let d = Number(t)
       //如果是纯数字，把那一条加进去，下标要判断showDesc
       if (!isNaN(d)) {
-        const idx = d + (props.showDesc ? 0 : -1)
+        const byLesson = props.list.findIndex(item => item.lessonNumber === d)
+        const idx = props.list.some(item => item.lessonNumber != null) ? byLesson : d + (props.showDesc ? 0 : -1)
         if (idx >= 0 && idx < props.list.length) {
           const item = props.list[idx]
           if (!res.includes(item)) {
@@ -78,7 +79,7 @@ defineExpose({ scrollToBottom, scrollToItem })
 <template>
   <div class="list">
     <div class="search">
-      <BaseInput clearable v-model="searchKey" placeholder="标题/序号">
+      <BaseInput clearable v-model="searchKey" placeholder="标题/课号">
         <template #subfix>
           <IconFluentSearch24Regular class="text-lg text-gray" />
         </template>
@@ -92,7 +93,7 @@ defineExpose({ scrollToBottom, scrollToItem })
               <div class="item-title">
                 <div class="name">
                   <span class="text-sm text-gray-500" v-if="index != undefined">
-                    {{ item.id == -1 ? '' : (searchKey ? (item._origIndex! + (showDesc ? 0 : 1)) : index - (showDesc ? 1 : 0)) + '.' }}
+                    {{ item.id == -1 ? '' : (item.lessonNumber ?? (searchKey ? item._origIndex! + (showDesc ? 0 : 1) : index - (showDesc ? 1 : 0))) + '.' }}
                   </span>
                   {{ item.title }}
                 </div>

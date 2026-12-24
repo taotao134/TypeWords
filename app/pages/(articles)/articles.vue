@@ -68,7 +68,7 @@ async function init() {
   let studyIndex = store.article.studyIndex
   if (studyIndex >= 1) {
     if (!store.sbook.custom && !store.sbook.articles.length) {
-      let dictList = await fetch(resourceWrap(DICT_LIST.ARTICLE.ALL)).then(r => r.json())
+      let dictList = await fetch(resourceWrap(DICT_LIST.ARTICLE.ALL), { cache: 'no-store' }).then(r => r.json())
       let dict = await _getDictDataByUrl(store.sbook, DictType.article)
       let r = dictList.find(v => [v.enName, v.id].includes(store.sbook.id))
       if (r) {
@@ -205,7 +205,7 @@ const weekList = $computed(() => {
   return list
 })
 
-const { data: recommendBookList, isFetching } = useFetch(resourceWrap(DICT_LIST.ARTICLE.RECOMMENDED)).json()
+const { data: recommendBookList, isFetching } = useFetch(resourceWrap(DICT_LIST.ARTICLE.RECOMMENDED), { cache: 'no-store' }).json()
 </script>
 
 <template>

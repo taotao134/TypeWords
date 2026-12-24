@@ -97,7 +97,18 @@ internal static class Program
             await next(context);
         });
         site.UseDefaultFiles();
-        site.UseStaticFiles();
+        // 不同版本共用本地地址，只对入口、书单和课文禁用持久缓存。
+        site.UseStaticFiles(new StaticFileOptions
+        {
+            OnPrepareResponse = context =>
+            {
+                var path = context.Context.Request.Path;
+                if (path.StartsWithSegments("/list") ||
+                    (path.StartsWithSegments("/dicts") && path.Value!.Contains("/article/", StringComparison.OrdinalIgnoreCase)) ||
+                    context.File.Name.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
+                    context.Context.Response.Headers.CacheControl = "no-store";
+            }
+        });
         site.MapFallbackToFile("200.html");
         return site;
     }

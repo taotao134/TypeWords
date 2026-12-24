@@ -16,6 +16,7 @@ import ClickableEnglishText from '@/components/word/ClickableEnglishText.vue'
 import WordLookupPopover from '@/components/word/WordLookupPopover.vue'
 import { articlePracticeModes } from '@/core/config/articlePractice'
 import { closeWordLookup, lookupWord } from '@/core/hooks/useWordLookup.ts'
+import { matchesLesson } from '@/core/utils/articleShelf'
 import { loadLessonMeanings } from '@/core/utils/articleLessonNotes'
 import { articlePartsOfSpeech, articleWordKey, articleWordMetadata, loadArticlePronunciations, loadLocalArticleDictionary } from '@/core/utils/articleWordFeedback'
 import { useBaseStore } from '@/core/stores/base'
@@ -473,7 +474,7 @@ async function init() {
   isEnd = false
   resetSentenceInput()
   const cached = await articlePersistence.load()
-  const d = cached && (!cached.practiceData.lessonKey || cached.practiceData.lessonKey === key)
+  const d = cached && matchesLesson(cached.practiceData.lessonKey, key, props.article.lessonNumber)
     ? cached : suspended.get(key)
   await learning.load().catch(() => Toast.error($t('learning_storage_error', 'The learning library could not be saved or loaded.')))
   if (key !== lessonKey) return
@@ -1112,7 +1113,7 @@ function restorePosition(data: PracticeArticleCache['practiceData']) {
 
 function applyPracticeCache(cache: PracticeArticleCache) {
   if (!cache?.practiceData) return
-  if (cache.practiceData.lessonKey && cache.practiceData.lessonKey !== lessonKey) return
+  if (!matchesLesson(cache.practiceData.lessonKey, lessonKey, props.article.lessonNumber)) return
   statStore.$patch(cache.statStoreData ?? {})
   restorePosition(cache.practiceData)
   _nextTick(() => {
